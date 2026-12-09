@@ -131,18 +131,36 @@ label.l{display:block;font-weight:800;margin:14px 0 6px}
 .fb.ok .big{background:var(--ok);box-shadow:0 6px 0 #1f6e2e}
 .fb.no .big{background:var(--bad);box-shadow:0 6px 0 #a61e4d}
 .done-box{text-align:center;padding-top:10px}
+.pic{font-size:.9em;line-height:1;margin-right:6px}img.pic{width:1.2em;height:1.2em;object-fit:cover;border-radius:10px;vertical-align:middle}
+.bigpic{display:grid;place-items:center;width:130px;height:130px;flex:none;font-size:86px;line-height:1;background:var(--card);border:2px solid var(--line);border-radius:28px;object-fit:cover}
+.intro{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:6px 0 14px}
+.picq{display:flex;justify-content:center;margin:8px 0 22px}.picq .bigpic{width:170px;height:170px;font-size:115px;border-radius:34px;box-shadow:0 6px 0 var(--line)}
+.tip{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center;margin:8px 0}
+.tip svg{width:64px;height:72px}
+.tip div{background:light-dark(#fff6d6,#3a2e10);border:2px solid var(--sun);border-radius:18px;padding:12px 14px;font-size:19px;font-weight:700;line-height:1.35}
+.tip div b{display:block;font-size:15px;color:var(--soft)}
+.fbtip{font-size:18px!important;font-weight:600!important;margin-top:8px!important}
+.pp{display:block;font-size:30px;line-height:1.1;margin-bottom:2px}img.pp{width:40px;height:40px;object-fit:cover;border-radius:10px;margin:0 auto 4px}
 .done-box .paco{width:170px;height:190px}
 </style>
 <section class="view" id="v-lesson">
   <div class="lhead"><button class="x" id="quit" aria-label="Lektion beenden">×</button><div class="prog"><i id="progBar" style="width:0"></i></div></div>
   <div id="ex"></div>
 </section>
-<div class="fb" id="fb"><div class="in"><b id="fbT"></b><p id="fbP"></p><button class="big" id="fbNext">Weiter</button></div></div>
+<div class="fb" id="fb"><div class="in"><b id="fbT"></b><p id="fbP"></p><p id="fbTip" class="fbtip"></p><button class="big" id="fbNext">Weiter</button></div></div>
 
 <style>
 .wl{list-style:none;padding:0;margin:0;display:grid;gap:10px}
 .wl li{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 12px 12px 16px;display:flex;align-items:center;gap:10px}
 .wl .t{flex:1}
+.lpic{width:52px;height:52px;flex:none;display:grid;place-items:center;font-size:36px;border-radius:12px;object-fit:cover}
+.ltip{display:block;font-size:15px;color:var(--soft);line-height:1.3;margin-top:2px}
+.cpic{font-size:22px;margin-right:4px}
+.imgrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.imgprev{width:72px;height:72px;border:2px dashed var(--line);border-radius:16px;display:grid;place-items:center;font-size:46px;color:var(--soft);flex:none;overflow:hidden}
+.imgprev img{width:100%;height:100%;object-fit:cover}
+.emogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin-top:10px;max-height:240px;overflow:auto;padding:4px}
+.emogrid[hidden]{display:none}.emogrid button{font-size:30px;border:2px solid var(--line);background:var(--bg);border-radius:12px;height:52px}
 .wl .t b{display:block;font-size:21px;font-weight:900;color:var(--redd)}
 .wl .t span{font-size:18px}
 .dots{display:flex;gap:3px;margin-top:4px}.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}.dots i.f{background:var(--sun)}
@@ -161,6 +179,11 @@ label.l{display:block;font-weight:800;margin:14px 0 6px}
     <input type="text" id="inDe" placeholder="z. B. der Löffel">
     <label class="l" for="inEs">Auf Spanisch</label>
     <input type="text" id="inEs" placeholder="wird vorgeschlagen …">
+    <label class="l">Bild zum Merken</label>
+    <div class="imgrow"><div class="imgprev" id="imgPrev">?</div><button type="button" class="btn" id="imgPick">Bild aussuchen</button><label class="btn" for="imgFile" style="display:inline-grid;place-items:center">Eigenes Foto</label><input type="file" id="imgFile" accept="image/*" hidden></div>
+    <div class="emogrid" id="emoGrid" hidden></div>
+    <label class="l" for="inTip">Eselsbrücke (freiwillig)</label>
+    <input type="text" id="inTip" placeholder="z. B. Mit dem Löffel isst man Kuchen">
     <p class="hint muted" id="addHint">Tipp: Deutsches Wort eintippen, Paco schlägt die Übersetzung vor.</p>
     <div class="row" style="margin-top:10px"><button type="button" class="btn" id="sugBtn">Übersetzung vorschlagen</button><button type="submit" class="btn red">Wort speichern</button></div>
   </form>
@@ -269,6 +292,227 @@ const CATS = [
  ["Kleine Wörter & Gefühle",`und|y;aber|pero;sehr|muy;viel|mucho;wenig|poco;gut|bien;schlecht|mal;schön|bonito;groß|grande;klein|pequeño;neu|nuevo;alt|viejo;froh (als Frau)|contenta;Ich liebe dich|te quiero;Ich habe Hunger|tengo hambre;Ich habe Durst|tengo sed;Wie schön!|¡qué bonito!;Prost!|¡salud!`]
 ].map(([name,s],ci)=>({name,ci,words:s.split(';').map(p=>{const [de,es]=p.split('|');return {de,es}})}));
 
+// ---------- Bilder & Pacos Eselsbrücken (spanisches Wort | Bild | Eselsbrücke) ----------
+const PICS={};
+`hola|👋|„Hola“ klingt wie „Hallo“ – nur das H bleibt stumm: „ola“.
+buenos días|🌅|„días“ heißt Tage – ein guter Tag fängt am Morgen an.
+buenas tardes|🌇|„tarde“ heißt spät – später am Tag sagt man buenas tardes.
+buenas noches|🌃|„noche“ klingt fast wie „Nacht“.
+adiós|🚶‍♀️|„adiós“ heißt eigentlich „zu Gott“ – man gibt den anderen in gute Hände.
+hasta luego|⏰|„luego“ heißt später – „Hasta luego“ ist wie „Bis gleich“.
+hasta mañana|🌄|„mañana“ kennt man aus dem Urlaub: alles „mañana“ – also morgen.
+por favor|🙏|„favor“ wie „Gefallen“: Tu mir den Gefallen – bitte!
+gracias|💐|„gracias“ klingt wie das italienische „Grazie“.
+muchas gracias|💝|„mucho“ heißt viel – vielen, vielen Dank.
+de nada|🙂|„nada“ heißt nichts – „Nicht der Rede wert“.
+sí|✅|„sí“ – ein kurzes Ja, wie im Italienischen.
+no|❌|„no“ – fast wie bei uns.
+perdón|😅|„perdón“ klingt wie „Pardon“.
+¿qué tal?|🤗|„Ke tal?“ – Paco fragt: „Wie geht's im Tal?“
+estoy bien|😀|„bien“ wie „Biene“ – der Biene geht es gut.
+me llamo|🦙|Stell dir ein Lama vor, das sich vorstellt: „Me llamo Lama!“
+encantada|🥰|„encantada“ – entzückt, verzaubert: Freut mich sehr!
+no entiendo|🤷‍♀️|„entiendo“ – „Ich hab keine Ahnung, was er meint“: no entiendo.
+más despacio, por favor|🐢|„despacio“ – langsam wie beim Spaziergang.
+la familia|👨‍👩‍👧‍👦|Fast genau wie bei uns: Familie.
+la madre|👩|„madre“ wie „Madonna“, die Mutter.
+el padre|👨|„padre“ wie der „Pater“ in der Kirche.
+la abuela|👵|Die Abuela bringt allen Buletten mit – so ist die Oma.
+el abuelo|👴|Wie abuela – nur mit -o für den Opa.
+el hijo|👦|„hijo“ spricht man „ichos“ – „Ich, so stolz auf meinen Sohn!“
+la hija|👧|Wie hijo – nur mit -a für die Tochter.
+el nieto|👶|„nieto“ – so niedlich sind die Enkel.
+la nieta|👧|„nieta“ – die niedliche Enkelin.
+los nietos|🧒|„nietos“ – alle niedlichen Enkel zusammen.
+el hermano|🧑|„Her, Mann!“ ruft der Bruder – hermano.
+la hermana|👩‍🦰|Wie hermano – mit -a für die Schwester.
+el marido|💍|Maria heiratet ihn – el marido, der Ehemann.
+la esposa|👰|Bei der Hochzeit wird sie zur esposa – die Ehefrau.
+el amigo|🤝|„Amigo“ kennt man aus alten Western-Filmen.
+la amiga|👭|Die Freundin: amiga mit -a.
+el niño|🧒|„niño“ – wie „El Niño“, das Christkind.
+el vecino|🏘️|„vecino“ – der Nachbar wohnt im selben Viertel.
+la vecina|🏡|Wie vecino – mit -a für die Nachbarin.
+el perro|🐕|Der Hund knurrt „rrr“ – perrro!
+el gato|🐈|„gato“ – die Katze sitzt im Garten.
+el pan|🍞|„pan“ – Peter Pan isst gern Brot.
+el agua|💧|„agua“ wie „Aquarium“ – da ist Wasser drin.
+el café|☕|Fast wie bei uns: Café.
+el té|🍵|Wie bei uns: Tee.
+la leche|🥛|Die Katze schleckt die Milch – leche.
+el azúcar|🍬|„azúcar“ – fast „Zucker“, mit A davor.
+la sal|🧂|„sal“ – Salz ohne z.
+el queso|🧀|„Käse so?“ – queso!
+el huevo|🥚|„uébo“ – „Uff, wo ist das Ei?“
+la mantequilla|🧈|Die Butter unterm Mantel versteckt – mantequilla.
+la manzana|🍎|Der Mann saß da und aß einen Apfel – manzana.
+el plátano|🍌|Die Banane liegt platt auf dem Teller – plátano.
+la naranja|🍊|„naranja“ klingt fast wie „Oranje“.
+el tomate|🍅|Genau wie bei uns!
+la patata|🥔|„patata“ – die Kartoffel hüpft: pa-ta-ta.
+la verdura|🥦|„verde“ heißt grün – grünes Gemüse: verdura.
+la fruta|🍇|„fruta“ wie „Frucht“.
+la carne|🥩|„carne“ wie in „Chili con carne“.
+el pescado|🐟|„pescado“ – der Fischer geht zum Fischen.
+el pollo|🍗|„pollo“ – klingt wie „Poularde“.
+el arroz|🍚|„arroz“ – Paella ist ein Reis-Gericht.
+la sopa|🥣|„sopa“ wie „Suppe“.
+el pastel|🍰|„pastel“ – Torte in Pastellfarben.
+el vino|🍷|„vino“ – wie in Italien.
+el desayuno|🥐|„desayuno“ – „Des is a Uno“: das Erste am Tag ist das Frühstück.
+la comida|🥘|„Komm, iss da!“ – la comida, das Mittagessen.
+la cena|🕯️|Die schöne Szene beim Abendessen mit Kerze – cena.
+rico|😋|„rico“ heißt auch reich – reich an Geschmack, lecker!
+la casa|🏠|„casa“ – wie im Italienischen: das Haus.
+el piso|🏢|„piso“ heißt auch Stockwerk – die Wohnung im Stockwerk.
+la cocina|🍳|In der Küche wird gekocht – cocina.
+el baño|🛁|„baño“ – fast wie „Bad“.
+el dormitorio|🛏️|„dormir“ heißt schlafen – das Schlafzimmer.
+el salón|🛋️|„salón“ wie der „Salon“.
+la mesa|🍴|In der Messe steht der Pfarrer am Tisch – mesa.
+la silla|🪑|„sija“ – „Sitz ja hin!“ – auf den Stuhl.
+la cama|🛌|In der Kammer steht das Bett – cama.
+la ventana|🪟|Durchs Fenster kommt Wind wie vom Ventilator – ventana.
+la puerta|🚪|„puerta“ wie „Pforte“ – die Tür.
+la llave|🔑|„jabe“ – „Ja, wo ist bloß der Schlüssel?“
+el plato|🍽️|„plato“ wie „Platte“ – der Teller.
+la taza|☕|„taza“ – fast „Tasse“.
+el vaso|🥃|„vaso“ wie „Vase“ – auch aus Glas.
+la cuchara|🥄|Mit dem Löffel isst man Kuchen – cuchara.
+el tenedor|🍴|Die Gabel hält das Essen fest – tener heißt halten.
+el cuchillo|🔪|Mit dem Messer schneidet man den Kuchen – cuchillo.
+la nevera|❄️|„nieve“ heißt Schnee – im Kühlschrank ist es kalt wie Schnee.
+el jardín|🌳|„jardín“ – klingt wie „Garten“.
+la flor|🌸|„flor“ wie Flora – die Blumenwelt.
+la lámpara|💡|Fast wie „Lampe“.
+la televisión|📺|Wie bei uns: Television.
+el teléfono|📞|Wie bei uns: Telefon.
+las gafas|👓|Mit der Brille kann man besser gaffen – gafas!
+la tienda|🏪|
+el mercado|🧺|„mercado“ – klingt wie „Markt“.
+el supermercado|🛒|Super-Markt – supermercado.
+la panadería|🥖|„pan“ ist Brot – panadería ist der Brotladen.
+la farmacia|💊|„farmacia“ – wie Pharmazie.
+el dinero|💶|Kaiser Nero hatte viel Geld – dinero.
+el precio|🏷️|„precio“ – klingt wie „Preis“.
+¿cuánto cuesta?|💰|„cuesta“ klingt wie „kostet“.
+caro|💎|Das Karo-Ass ist teuer – caro.
+barato|🪙|„Bar, Rabatt!“ – dann ist es billig: barato.
+la bolsa|👜|„bolsa“ – wie die Börse, da ist das Geld drin.
+comprar|🛍️|
+pagar|💳|
+la cuenta|🧾|„cuenta“ – auf der Rechnung wird gezählt.
+abierto|🔓|
+cerrado|🔒|
+un kilo|⚖️|Wie bei uns: ein Kilo.
+quiero|🙋‍♀️|„kiero“ – „Ich möchte Kirschen!“
+uno|1️⃣|„uno“ wie das Kartenspiel UNO.
+dos|2️⃣|Zwei Dosen – dos.
+tres|3️⃣|„tres“ klingt fast wie „drei“.
+cuatro|4️⃣|„cuatro“ wie die Pizza „Quattro Stagioni“.
+cinco|5️⃣|Fünf Finger sinken ins Wasser – cinco.
+seis|6️⃣|„seis“ – fast wie „sechs“.
+siete|7️⃣|„siete“ – fast wie „sieben“.
+ocho|8️⃣|Acht Ochsen – ocho.
+nueve|9️⃣|„nueve“ – fast wie „neun“.
+diez|🔟|„Dies“ sind zehn Finger – diez.
+once|🕚|Elf Uhr – „on-se“: Jetzt geht's los!
+doce|🕛|Zwölf Uhr – die Dose ist leer, Mittag!
+veinte|👐|„veinte“ – zwanzig Finger und Zehen.
+cincuenta|🎂|Zum Fünfzigsten gibt's eine große Torte – cincuenta.
+cien|💯|„cien“ – Zentimeter: hundert machen einen Meter.
+rojo|🔴|„rojo“ – rot wie Rost.
+azul|🔵|„azul“ – wie die Côte d'Azur: blaues Meer.
+verde|🟢|„verde“ – grün wie das Gemüse (verdura).
+amarillo|🟡|Gelb wie eine Amarelle-Blüte in der Sonne – amarillo.
+negro|⚫|„negro“ – schwarz wie die Nacht.
+blanco|⚪|„blanco“ – blank und weiß, wie frisch geputzt.
+marrón|🟤|Braun wie eine Marone – marrón.
+gris|🩶|Graue Haare hat der Greis – gris.
+rosa|🩷|Wie bei uns: rosa.
+naranja|🟠|Wie die Orange – naranja.
+morado|🟣|„morado“ – lila wie eine Maulbeere (mora).
+hoy|📅|„hoy“ – heute machen wir Heu!
+mañana|🌄|„mañana“ – morgen, wie im Urlaub.
+ayer|🥚|„ayer“ – die Eier von gestern.
+ahora|⏱️|„ahora“ – Ah, jetzt aber hurtig!
+el día|🌞|„día“ – der Tag, wie in „buenos días“.
+la semana|🗓️|„semana“ – sieben Tage, eine Woche.
+el mes|🌛|„mes“ – ein Mond, ein Monat.
+el año|🎆|„año nuevo“ heißt Neujahr – das Jahr.
+el reloj|⌚|„reloj“ – die Uhr am Handgelenk.
+lunes|🌙|„luna“ ist der Mond – Montag ist Mondtag: lunes.
+martes|🔴|Der rote Planet Mars – martes, Dienstag.
+miércoles|💌|Der Götterbote Merkur – miércoles, Mittwoch.
+jueves|🪐|Der große Planet Jupiter – jueves, Donnerstag.
+viernes|💖|Venus, die Göttin der Liebe – viernes, Freitag.
+sábado|🛒|„sábado“ wie Sabbat – Samstag.
+domingo|⛪|Sonntag geht man in den Dom – domingo.
+el sol|☀️|„sol“ – wie Solarium: Sonne.
+la lluvia|🌧️|„juvia“ – „Juhu, endlich Regen für den Garten!“
+el viento|💨|„viento“ – wie der Wind aus dem Ventilator.
+hace calor|🥵|Kalorien machen warm – hace calor.
+hace frío|🥶|„frío“ – da frierst du!
+hace buen tiempo|🌤️|„tiempo“ – Tempo: schönes Wetter, schnell raus!
+la cabeza|🙂|Auf den Kopf kommt die Kappe – cabeza.
+la mano|✋|Maniküre ist für die Hand – mano.
+el pie|🦶|Pediküre ist für den Fuß – pie.
+el brazo|💪|Am Arm trägt man ein Armband: brazalete – brazo.
+la pierna|🦵|
+el ojo|👁️|„Oho!“ sagt das Auge – ojo.
+la oreja|👂|„oreja“ – fast „Ohr“.
+la boca|👄|„boca“ – Mund auf, ich hab Bock auf Kuchen!
+el diente|🦷|Der Dentist schaut auf die Zähne – diente.
+la barriga|🫃|„barriga“ – das Bäuchlein wie ein kleines Fass (barril).
+la espalda|🧍|
+el corazón|🫀|„corazón“ – Courage kommt vom Herzen.
+el médico|🩺|„médico“ – wie Medizin.
+la médica|👩‍⚕️|Wie médico – mit -a für die Ärztin.
+me duele|🤕|Nach dem Duell tut alles weh – me duele.
+la pastilla|💊|„pastilla“ – wie eine Pastille.
+el hospital|🏥|„hospital“ – wie Hospital.
+¡socorro!|🆘|„socorro!“ – SOS, Hilfe!
+cansada|😴|„cansada“ – müde wie nach dem Kanu fahren.
+enferma|🤒|
+el autobús|🚌|Wie bei uns: Autobus.
+el tren|🚆|„tren“ – wie die Tram, der Zug.
+el coche|🚗|„coche“ – wie die Kutsche!
+el avión|✈️|„avión“ – Aviation, die Fliegerei.
+la estación|🚉|„estación“ – wie Station.
+el aeropuerto|🛫|„aero“ ist Luft, „puerto“ Pforte: die Tür zur Luft.
+el hotel|🏨|Wie bei uns: Hotel.
+la playa|🏖️|Am Strand wird gespielt – playa.
+el mar|🌊|„mar“ – wie Meer und Marine.
+la ciudad|🏙️|„ciudad“ – wie City, die Stadt.
+la calle|🛣️|
+la iglesia|⛪|„iglesia“ – die Kirche im Dorf.
+a la izquierda|⬅️|„izquierda“ – links, wo das Herz schlägt.
+a la derecha|➡️|„derecha“ – direkt rechts.
+todo recto|⬆️|„recto“ – direkt geradeaus.
+¿dónde está?|🗺️|„dónde“ – wo nur? Donnerwetter, wo ist es?
+el servicio|🚻|„servicio“ – Service: die Toilette im Lokal.
+el billete|🎫|„billete“ – wie das Billett, die Fahrkarte.
+y|➕|„y“ – ein kleines Wort, spricht man „i“: und.
+pero|🤔|„pero“ – aber, Paco hat noch einen Einwand.
+muy|🔆|„muy“ – sehr! Muy bien = sehr gut.
+mucho|📚|„mucho“ – Muckis haben viel Kraft: viel.
+poco|🤏|„poco“ – ein bisschen, ein kleines Pöckchen.
+bien|👍|„bien“ – gut, wie die fleißige Biene.
+mal|👎|„mal“ – schlecht, wie „malade“.
+bonito|🌺|„bonito“ – schön wie ein Bonbon.
+grande|🐘|„grande“ – grandios groß wie ein Elefant.
+pequeño|🐭|„pequeño“ – klein wie ein Piccolo-Fläschchen.
+nuevo|✨|„nuevo“ – neu, wie novo.
+viejo|🏚️|„viejo“ – alt wie ein Vieh-Stall.
+contenta|😊|„contenta“ – zufrieden und froh.
+te quiero|💕|„quiero“ heißt ich will – ich will dich: ich liebe dich.
+tengo hambre|🤤|„hambre“ – Hunger auf einen Hamburger!
+tengo sed|🥤|„sed“ – Durst, ich setz mich hin und trinke.
+¡qué bonito!|🤩|„¡Qué bonito!“ – wie schön!
+¡salud!|🥂|„salud“ – Gesundheit beim Anstoßen: Prost!`.split('\n').forEach(l=>{const [es,img,tip]=l.split('|');PICS[es.toLowerCase()]={img,tip}});
+const picOf=es=>PICS[String(es).trim().toLowerCase()]||null;
+const EMOJI=['🍎','🍐','🍋','🍓','🍒','🥕','🧅','🧄','🥒','🌽','🥗','🍝','🍕','🥪','🧁','🍫','🍯','🫖','🍺','🧃','🏠','🛏️','🪑','🚿','🧹','🧺','🧴','🪥','🧦','👕','👗','👖','🧥','👟','🎩','🧣','🧤','🌂','👛','📖','✉️','📰','✂️','🧵','🪡','📷','🎵','🎄','🎁','🕯️','🐦','🐟','🐄','🐖','🐑','🐴','🌻','🌲','⛰️','🌧️','❄️','🌈','🚲','🚕','⛵','🏰','💐','💤','😊','❤️'];
+
 // ---------- Speicher ----------
 const KEY='oma-spanisch-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -277,7 +521,7 @@ let S;
 function blank(){return {name:'',words:[],xp:0,streak:0,lastDay:'',doneDay:'',doneCount:0,goal:1,rate:0.6,typing:1,started:false,nid:1}}
 try{S=JSON.parse(localStorage.getItem(KEY))||blank()}catch(e){S=blank()}
 S=Object.assign(blank(),S);
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
 
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -297,7 +541,10 @@ function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtteranc
 
 // ---------- Wörter ----------
 function hasWord(de,es){return S.words.some(w=>norm(w.de)===norm(de)&&norm(w.es)===norm(es))}
-function addWord(de,es,cat){de=de.trim();es=es.trim();if(!de||!es||hasWord(de,es))return false;S.words.push({id:S.nid++,de,es,cat:cat??-1,lvl:0,due:'',r:0,f:0});return true}
+function addWord(de,es,cat,img,tip){de=de.trim();es=es.trim();if(!de||!es||hasWord(de,es))return false;const p=picOf(es);S.words.push({id:S.nid++,de,es,cat:cat??-1,lvl:0,due:'',r:0,f:0,img:img||(p&&p.img)||'',tip:(tip&&tip.trim())||(p&&p.tip)||''});return true}
+// ältere Wörter bekommen nachträglich Bild und Eselsbrücke
+S.words.forEach(w=>{const p=picOf(w.es);if(p){if(!w.img)w.img=p.img;if(w.tip===undefined||w.tip==='')w.tip=p.tip}});
+const pic=(w,c)=>!w.img?'':/^data:image\//.test(w.img)?`<img class="${c||'pic'}" src="${esc(w.img)}" alt="">`:`<span class="${c||'pic'}" aria-hidden="true">${esc(w.img)}</span>`;
 const INT=[0,1,2,4,7,14,30];
 const isDue=w=>w.lvl>0&&(!w.due||dayNum(w.due)<=dayNum(today()));
 const known=()=>S.words.filter(w=>w.lvl>=3).length;
@@ -328,7 +575,7 @@ function renderHome(){checkStreak();header();
 // ---------- Lektion ----------
 let L=null;
 function pool(){return S.words.concat(CATS.flatMap(c=>c.words))}
-function distract(w,field,n){const want=norm(w[field]);const same=S.words.filter(x=>x.cat===w.cat&&x!==w);const extra=CATS[w.cat]?CATS[w.cat].words:[];const all=shuffle(same).concat(shuffle(extra),shuffle(pool()));const out=[],seen=new Set([want]);for(const x of all){const k=norm(x[field]);if(!seen.has(k)){seen.add(k);out.push(x[field])}if(out.length>=n)break}return out}
+function distract(w,field,n,noImg){const want=norm(w[field]);const bad=x=>noImg&&(x.img||(picOf(x.es)||{}).img)===w.img;const same=S.words.filter(x=>x.cat===w.cat&&x!==w);const extra=CATS[w.cat]?CATS[w.cat].words:[];const all=shuffle(same).concat(shuffle(extra),shuffle(pool()));const out=[],seen=new Set([want]);for(const x of all){const k=norm(x[field]);if(!seen.has(k)&&!bad(x)){seen.add(k);out.push(x[field])}if(out.length>=n)break}return out}
 
 function startLesson(){
  const due=shuffle(S.words.filter(isDue)).sort((a,b)=>a.lvl-b.lvl).slice(0,6);
@@ -337,7 +584,7 @@ function startLesson(){
  if(set.length<5){const rest=shuffle(S.words.filter(w=>!set.includes(w))).sort((a,b)=>a.lvl-b.lvl);set=set.concat(rest.slice(0,5-set.length))}
  const q=[];
  neu.forEach(w=>q.push({t:'intro',w}));
- set.forEach(w=>{const types=w.lvl===0?['pickEs','pickDe']:w.lvl<3?['pickEs','pickDe','listen']:(S.typing?['type','listen','pickEs']:['listen','pickEs','pickDe']);q.push({t:types[Math.floor(Math.random()*types.length)],w})});
+ set.forEach(w=>{let types=w.lvl===0?['pickEs','pickDe']:w.lvl<3?['pickEs','pickDe','listen']:(S.typing?['type','listen','pickEs']:['listen','pickEs','pickDe']);if(w.img)types=types.concat(['pic','pic']);q.push({t:types[Math.floor(Math.random()*types.length)],w})});
  const ex=shuffle(q.filter(x=>x.t!=='intro'));
  if(set.length>=3)ex.splice(Math.floor(ex.length/2),0,{t:'pairs',ws:shuffle(set).slice(0,Math.min(5,set.length))});
  set.slice(0,3).forEach(w=>ex.push({t:w.lvl>=2&&S.typing?'type':'pickEs',w}));
@@ -352,25 +599,25 @@ function nextEx(){
  $('fb').className='fb';
  if(L.i>=L.q.length)return finish();
  prog();const x=L.q[L.i];const ex=$('ex');const w=x.w;
- if(x.t==='intro'){ex.innerHTML=`<p class="ask">Neues Wort</p><div class="word">${esc(w.es)}<button class="spk" id="sp">${spkIcon}</button></div><div class="card" style="font-size:24px;font-weight:800">${esc(w.de)}</div><p class="muted">Hör es dir an und sprich es laut nach.</p><button class="big" id="go">Verstanden</button>`;
+ if(x.t==='intro'){ex.innerHTML=`<p class="ask">Neues Wort</p><div class="intro">${pic(w,'bigpic')}<div><div class="word" style="margin:0">${esc(w.es)}<button class="spk" id="sp">${spkIcon}</button></div><div style="font-size:24px;font-weight:800;margin-top:6px">${esc(w.de)}</div></div></div>${tipBox(w)}<p class="muted">Hör es dir an und sprich es laut nach.</p><button class="big" id="go">Verstanden</button>`;
   $('sp').onclick=()=>say(w.es);$('go').onclick=()=>{L.i++;nextEx()};setTimeout(()=>say(w.es),250);return}
- if(x.t==='pickEs'||x.t==='pickDe'||x.t==='listen'){
-  const toEs=x.t==='pickEs';const right=toEs?w.es:w.de;const opts=shuffle([right].concat(distract(w,toEs?'es':'de',3)));
-  const head=x.t==='listen'?`<p class="ask">Was hörst du? Tippe die Bedeutung an.</p><button class="spk huge" id="sp">${spkIcon}</button>`:toEs?`<p class="ask">Wie sagt man auf Spanisch?</p><div class="word">${esc(w.de)}</div>`:`<p class="ask">Was bedeutet das?</p><div class="word">${esc(w.es)}<button class="spk" id="sp">${spkIcon}</button></div>`;
+ if(x.t==='pickEs'||x.t==='pickDe'||x.t==='listen'||x.t==='pic'){
+  const toEs=x.t==='pickEs'||x.t==='pic';const right=toEs?w.es:w.de;const opts=shuffle([right].concat(distract(w,toEs?'es':'de',3,x.t==='pic')));
+  const head=x.t==='pic'?`<p class="ask">Was ist das auf Spanisch?</p><div class="picq">${pic(w,'bigpic')}</div>`:x.t==='listen'?`<p class="ask">Was hörst du? Tippe die Bedeutung an.</p><button class="spk huge" id="sp">${spkIcon}</button>`:toEs?`<p class="ask">Wie sagt man auf Spanisch?</p><div class="word">${pic(w)}${esc(w.de)}</div>`:`<p class="ask">Was bedeutet das?</p><div class="word">${esc(w.es)}<button class="spk" id="sp">${spkIcon}</button></div>`;
   ex.innerHTML=head+`<div class="opts">${opts.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
   if($('sp'))$('sp').onclick=()=>say(w.es);
   if(!toEs)setTimeout(()=>say(w.es),250);
   ex.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(L.locked)return;L.locked=true;const o=opts[+b.dataset.i];const ok=norm(o)===norm(right);b.classList.add(ok?'right':'wrong');if(!ok)ex.querySelectorAll('.opt').forEach(c=>{if(norm(opts[+c.dataset.i])===norm(right))c.classList.add('right')});if(toEs)say(w.es);answer(ok,w)});
   L.locked=false;return}
  if(x.t==='type'){
-  ex.innerHTML=`<p class="ask">Schreib es auf Spanisch</p><div class="word">${esc(w.de)}</div><form id="tf"><input type="text" id="ti" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="auf Spanisch …"><button class="big" type="submit">Prüfen</button></form><button class="big ghost" id="dunno">Weiß ich nicht</button><p class="muted" style="font-size:16px">Akzente (á, ñ) und der/die/das (el, la) musst du nicht tippen.</p>`;
+  ex.innerHTML=`<p class="ask">Schreib es auf Spanisch</p><div class="word">${pic(w)}${esc(w.de)}</div><form id="tf"><input type="text" id="ti" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="auf Spanisch …"><button class="big" type="submit">Prüfen</button></form><button class="big ghost" id="dunno">Weiß ich nicht</button><p class="muted" style="font-size:16px">Akzente (á, ñ) und der/die/das (el, la) musst du nicht tippen.</p>`;
   L.locked=false;setTimeout(()=>{try{$('ti').focus()}catch(e){}},100);
   $('tf').onsubmit=e=>{e.preventDefault();if(L.locked)return;const v=$('ti').value;if(!v.trim())return;L.locked=true;const ok=stripArt(v)===stripArt(w.es);say(w.es);answer(ok,w,ok&&norm(v)!==norm(w.es)?'Genau so: '+w.es:'')};
   $('dunno').onclick=()=>{if(L.locked)return;L.locked=true;say(w.es);answer(false,w)};return}
  if(x.t==='pairs'){
-  const ws=x.ws;const L1=shuffle(ws.map(w=>({k:w.id,t:w.es,es:1}))),R=shuffle(ws.map(w=>({k:w.id,t:w.de,es:0})));
+  const ws=x.ws;const L1=shuffle(ws.map(w=>({k:w.id,t:w.es,es:1}))),R=shuffle(ws.map(w=>({k:w.id,t:w.de,es:0,w})));
   const cells=[];for(let i=0;i<ws.length;i++){cells.push(L1[i],R[i])}
-  ex.innerHTML=`<p class="ask">Finde die Paare</p><h2 style="margin-top:0">Was gehört zusammen?</h2><div class="pairs">${cells.map((c,i)=>`<button class="opt" data-i="${i}">${esc(c.t)}</button>`).join('')}</div>`;
+  ex.innerHTML=`<p class="ask">Finde die Paare</p><h2 style="margin-top:0">Was gehört zusammen?</h2><div class="pairs">${cells.map((c,i)=>`<button class="opt" data-i="${i}">${c.w?pic(c.w,'pp'):''}${esc(c.t)}</button>`).join('')}</div>`;
   let sel=null,left=ws.length,miss=0;
   ex.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const c=cells[+b.dataset.i];if(c.es)say(c.t);
    if(!sel){sel=b;b.classList.add('sel');return}
@@ -384,10 +631,11 @@ function nextEx(){
 function answer(ok,w,extra){
  L.answered++;
  if(ok){L.right++;fb(true,extra||'')}
- else{L.wrong.add(w.id);L.q.push({t:'pickEs',w});fb(false,'Richtig ist: '+w.es+' = '+w.de)}
+ else{L.wrong.add(w.id);L.q.push({t:'pickEs',w});fb(false,'Richtig ist: '+w.es+' = '+w.de,w)}
 }
+const tipBox=w=>w.tip?`<div class="tip"><svg viewBox="0 0 150 170"><use href="#pacoSym"/></svg><div><b>Paco merkt es sich so:</b>${esc(w.tip)}</div></div>`:'';
 const PRAISE=['¡Muy bien!','¡Perfecto!','¡Excelente!','¡Genial!','¡Bravo!'];
-function fb(ok,txt){const f=$('fb');f.className='fb on '+(ok?'ok':'no');$('fbT').textContent=ok?PRAISE[Math.floor(Math.random()*PRAISE.length)]:'Nicht ganz.';$('fbP').textContent=ok?(txt||'Richtig!'):txt+' – das üben wir gleich nochmal.';try{$('fbNext').focus({preventScroll:true})}catch(e){}}
+function fb(ok,txt,w){const f=$('fb');$('fbTip').textContent=(!ok&&w&&w.tip)?'Paco: '+w.tip:'';f.className='fb on '+(ok?'ok':'no');$('fbT').textContent=ok?PRAISE[Math.floor(Math.random()*PRAISE.length)]:'Nicht ganz.';$('fbP').textContent=ok?(txt||'Richtig!'):txt+' – das üben wir gleich nochmal.';try{$('fbNext').focus({preventScroll:true})}catch(e){}}
 $('fbNext').onclick=()=>{L.i++;nextEx()};
 $('quit').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}$('fb').className='fb';L=null;show('home')};
 
@@ -405,28 +653,34 @@ function finish(){
 $('startBtn').onclick=startLesson;
 
 // ---------- Meine Wörter ----------
-function lookup(de){const n=stripArt(de);if(!n)return null;for(const c of CATS)for(const w of c.words){if(stripArt(w.de)===n||norm(w.de)===norm(de))return {es:w.es,ci:c.ci}}return null}
+function lookup(de){const n=stripArt(de);if(!n)return null;for(const c of CATS)for(const w of c.words){if(stripArt(w.de)===n||norm(w.de)===norm(de))return {es:w.es,ci:c.ci,p:picOf(w.es)}}return null}
 let sugTimer;
-$('inDe').addEventListener('input',()=>{clearTimeout(sugTimer);sugTimer=setTimeout(()=>{const r=lookup($('inDe').value);if(r&&!$('inEs').dataset.own){$('inEs').value=r.es;$('addHint').textContent='Paco schlägt vor: '+r.es}else if(!r)$('addHint').textContent='Tipp: „Übersetzung vorschlagen“ antippen.'},250)});
+$('inDe').addEventListener('input',()=>{clearTimeout(sugTimer);sugTimer=setTimeout(()=>{const r=lookup($('inDe').value);if(r&&!$('inEs').dataset.own){$('inEs').value=r.es;$('addHint').textContent='Paco schlägt vor: '+r.es;if(r.p&&!imgOwn){setImg(r.p.img);if(!$('inTip').value)$('inTip').value=r.p.tip||''}}else if(!r)$('addHint').textContent='Tipp: „Übersetzung vorschlagen“ antippen.'},250)});
 $('inEs').addEventListener('input',()=>{$('inEs').dataset.own=$('inEs').value?'1':''});
 $('sugBtn').onclick=async()=>{const de=$('inDe').value.trim();if(!de){$('addHint').textContent='Bitte zuerst das deutsche Wort eintippen.';return}
- const r=lookup(de);if(r){$('inEs').value=r.es;$('inEs').dataset.own='';$('addHint').textContent='Paco schlägt vor: '+r.es;say(r.es);return}
+ const r=lookup(de);if(r){$('inEs').value=r.es;$('inEs').dataset.own='';$('addHint').textContent='Paco schlägt vor: '+r.es;if(r.p&&!imgOwn){setImg(r.p.img);if(!$('inTip').value)$('inTip').value=r.p.tip||''}say(r.es);return}
  $('addHint').textContent='Paco sucht …';
  try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),6000);const res=await fetch('https://api.mymemory.translated.net/get?langpair=de|es&q='+encodeURIComponent(de),{signal:ctl.signal});const j=await res.json();let t=j&&j.responseData&&j.responseData.translatedText;if(t&&!/MYMEMORY|INVALID/i.test(t)){t=t.replace(/[.]$/,'');t=t.charAt(0).toLowerCase()+t.slice(1);$('inEs').value=t;$('inEs').dataset.own='';$('addHint').textContent='Vorschlag aus dem Internet: '+t+' – bei Bedarf ändern.';say(t)}else throw 0}
  catch(e){$('addHint').textContent='Dazu kenne ich gerade nichts. Trag das spanische Wort einfach selbst ein.'}};
 $('addForm').onsubmit=e=>{e.preventDefault();const de=$('inDe').value,es=$('inEs').value;if(!de.trim()||!es.trim()){$('addHint').textContent='Bitte beide Felder ausfüllen.';return}
- const r=lookup(de);if(addWord(de,es,r?r.ci:-1)){save();$('addHint').textContent='Gespeichert: '+de.trim()+' = '+es.trim();$('inDe').value='';$('inEs').value='';$('inEs').dataset.own='';say(es);renderWords()}else $('addHint').textContent='Dieses Wort hast du schon.'};
+ const r=lookup(de);if(addWord(de,es,r?r.ci:-1,newImg,$('inTip').value)){if(!save()){S.words.pop();$('addHint').textContent='Das Foto ist zu groß zum Speichern. Bitte ein Bild aussuchen.';return}$('addHint').textContent='Gespeichert: '+de.trim()+' = '+es.trim();$('inDe').value='';$('inEs').value='';$('inTip').value='';$('inEs').dataset.own='';setImg('');imgOwn=false;$('emoGrid').hidden=true;say(es);renderWords()}else $('addHint').textContent='Dieses Wort hast du schon.'};
 $('wSearch').addEventListener('input',renderWords);
+let newImg='',imgOwn=false;
+function setImg(v){newImg=v||'';$('imgPrev').innerHTML=!newImg?'?':/^data:/.test(newImg)?`<img src="${esc(newImg)}" alt="">`:esc(newImg)}
+$('emoGrid').innerHTML='<button type="button" data-e="">–</button>'+EMOJI.map(e=>`<button type="button" data-e="${e}">${e}</button>`).join('');
+$('imgPick').onclick=()=>{$('emoGrid').hidden=!$('emoGrid').hidden};
+$('emoGrid').onclick=e=>{const b=e.target.closest('button');if(!b)return;setImg(b.dataset.e);imgOwn=!!b.dataset.e;$('emoGrid').hidden=true};
+$('imgFile').onchange=()=>{const f=$('imgFile').files[0];if(!f)return;const im=new Image();const u=URL.createObjectURL(f);im.onload=()=>{const n=220,c=document.createElement('canvas');c.width=c.height=n;const k=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-k)/2,(im.height-k)/2,k,k,0,0,n,n);setImg(c.toDataURL('image/jpeg',.7));imgOwn=true;URL.revokeObjectURL(u)};im.onerror=()=>{$('addHint').textContent='Dieses Foto kann ich nicht öffnen.'};im.src=u;$('imgFile').value=''};
 function renderWords(){const q=norm($('wSearch').value||'');const list=S.words.filter(w=>!q||norm(w.de).includes(q)||norm(w.es).includes(q)).slice().reverse();
  $('wCount').textContent='Alle Wörter ('+S.words.length+')';
- $('wList').innerHTML=list.length?list.map(w=>`<li><div class="t"><b>${esc(w.es)}</b><span>${esc(w.de)}</span><div class="dots" title="Lernstand">${[1,2,3,4,5].map(i=>`<i class="${w.lvl>=i?'f':''}"></i>`).join('')}</div></div><button class="mini" data-s="${w.id}" aria-label="Anhören">${spkIcon}</button><button class="mini del" data-d="${w.id}" aria-label="Löschen">×</button></li>`).join(''):`<li class="empty" style="display:block">${S.words.length?'Nichts gefunden.':'Noch keine Wörter. Trag oben eins ein oder schau bei den Vorschlägen.'}</li>`}
+ $('wList').innerHTML=list.length?list.map(w=>`<li>${w.img?pic(w,'lpic'):'<span class="lpic"></span>'}<div class="t"><b>${esc(w.es)}</b><span>${esc(w.de)}</span>${w.tip?`<small class="ltip">${esc(w.tip)}</small>`:''}<div class="dots" title="Lernstand">${[1,2,3,4,5].map(i=>`<i class="${w.lvl>=i?'f':''}"></i>`).join('')}</div></div><button class="mini" data-s="${w.id}" aria-label="Anhören">${spkIcon}</button><button class="mini del" data-d="${w.id}" aria-label="Löschen">×</button></li>`).join(''):`<li class="empty" style="display:block">${S.words.length?'Nichts gefunden.':'Noch keine Wörter. Trag oben eins ein oder schau bei den Vorschlägen.'}</li>`}
 $('wList').addEventListener('click',e=>{const s=e.target.closest('[data-s]'),d=e.target.closest('[data-d]');
  if(s){const w=S.words.find(x=>x.id==s.dataset.s);if(w)say(w.es)}
  if(d){if(!d.classList.contains('arm')){d.classList.add('arm');d.textContent='Löschen?';setTimeout(()=>{if(d.isConnected){d.classList.remove('arm');d.textContent='×'}},3000);return}
   S.words=S.words.filter(x=>x.id!=d.dataset.d);save();renderWords()}});
 
 // ---------- Vorschläge ----------
-function renderSug(){$('sugList').innerHTML=CATS.map(c=>{const all=c.words.every(w=>hasWord(w.de,w.es));return `<div class="cat"><div class="ch"><h3>${esc(c.name)}</h3>${all?'':`<button class="btn" data-all="${c.ci}">Alle nehmen</button>`}</div><div class="chips">${c.words.map((w,i)=>`<button class="chip ${hasWord(w.de,w.es)?'have':''}" data-c="${c.ci}" data-w="${i}"><b>${esc(w.es)}</b> · ${esc(w.de)}</button>`).join('')}</div></div>`}).join('')}
+function renderSug(){$('sugList').innerHTML=CATS.map(c=>{const all=c.words.every(w=>hasWord(w.de,w.es));return `<div class="cat"><div class="ch"><h3>${esc(c.name)}</h3>${all?'':`<button class="btn" data-all="${c.ci}">Alle nehmen</button>`}</div><div class="chips">${c.words.map((w,i)=>`<button class="chip ${hasWord(w.de,w.es)?'have':''}" data-c="${c.ci}" data-w="${i}">${picOf(w.es)?`<span class="cpic">${esc(picOf(w.es).img)}</span>`:''}<b>${esc(w.es)}</b> · ${esc(w.de)}</button>`).join('')}</div></div>`}).join('')}
 $('sugList').addEventListener('click',e=>{const a=e.target.closest('[data-all]'),ch=e.target.closest('[data-w]');
  if(a){const c=CATS[+a.dataset.all];c.words.forEach(w=>addWord(w.de,w.es,c.ci));save();renderSug()}
  if(ch){const c=CATS[+ch.dataset.c],w=c.words[+ch.dataset.w];say(w.es);if(!hasWord(w.de,w.es)){addWord(w.de,w.es,c.ci);save();ch.classList.add('have')}}});
