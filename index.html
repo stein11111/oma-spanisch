@@ -703,6 +703,10 @@ function renderPick(){$('onbPick').innerHTML=CATS.map(c=>`<button class="${pickO
 $('onbPick').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=+b.dataset.c;pickOn.has(c)?pickOn.delete(c):pickOn.add(c);renderPick()};
 $('onbGo').onclick=()=>{S.name=$('onbName').value.trim();pickOn.forEach(ci=>CATS[ci].words.forEach(w=>addWord(w.de,w.es,ci)));S.started=true;save();say('¡Hola! ¡Vamos!');show('home')};
 
+// ---------- Automatisches Update ----------
+const APPV='3';
+function checkUpdate(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&String(j.v)!==APPV&&sessionStorage.getItem('upd')!==String(j.v)){sessionStorage.setItem('upd',String(j.v));location.replace(location.pathname+'?v='+j.v)}}).catch(()=>{})}catch(e){}}
+checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!L)checkUpdate()});
 header();
 if(!S.started){renderPick();show('onb')}else show('home');
 }
