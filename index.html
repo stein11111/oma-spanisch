@@ -33,7 +33,7 @@ button{cursor:pointer}
 <body>
 <style>
 .top{background:var(--red);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 20px 14px;display:flex;align-items:center;gap:12px}
-.top h1{font-size:22px;font-weight:900;margin:0;flex:1;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top h1{font-size:20px;font-weight:900;margin:0;flex:1;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pill{background:rgba(255,255,255,.18);border-radius:99px;padding:6px 14px;font-weight:800;font-size:17px;white-space:nowrap}
 main{max-width:640px;margin:0 auto;padding:20px 18px calc(110px + env(safe-area-inset-bottom))}
 .view{display:none}.view.on{display:block}
@@ -51,6 +51,21 @@ h3{font-size:21px;margin:24px 0 10px;font-weight:900}
 input[type=text],textarea{width:100%;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:14px;font-size:20px;min-height:56px}
 input[type=text]:focus,textarea:focus{border-color:var(--red);outline:none}
 label.l{display:block;font-weight:800;margin:14px 0 6px}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translate(-50%,-140%);background:var(--ink);color:var(--bg);padding:14px 20px;border-radius:18px;font-weight:800;z-index:60;transition:transform .3s;max-width:90vw;text-align:center}
+.toast.on{transform:translate(-50%,0)}
+.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:55}
+.micbox{margin:12px 0 0}.mic{width:100%;min-height:56px;font-size:19px}.mic.rec{background:var(--bad);border-color:var(--bad);color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.7}}
+.micres{font-weight:800;font-size:18px;margin:8px 0 0;min-height:24px}.micres.ok{color:var(--ok)}.micres.no{color:var(--bad)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--line);padding:5px;border-radius:18px;margin:0 0 16px}
+.tabs button{border:0;border-radius:14px;padding:12px;font-weight:900;font-size:18px;background:none;min-height:52px;color:var(--soft)}
+.tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.1)}
+.quests{display:grid;gap:10px}
+.qrow{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center}
+.qrow>span{font-size:30px;text-align:center}
+.qrow b{display:block;font-size:18px}
+.qbar{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:4px}.qbar i{display:block;height:100%;background:var(--ok);border-radius:99px}
+.qrow em{font-style:normal;font-weight:900;color:var(--soft);font-size:16px}.qrow.done em{color:var(--ok)}
 </style>
 <header class="top"><h1 id="hTitle">Spanisch mit Paco</h1><span class="pill" id="hStreak" title="Tage in Folge">0 Tage</span></header>
 <main>
@@ -131,6 +146,7 @@ label.l{display:block;font-weight:800;margin:14px 0 6px}
   </div>
   <button class="big" id="startBtn">Lektion starten</button>
   <p class="muted" id="homeHint" style="text-align:center;margin:-6px 0 14px"></p>
+  <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:20px">Tagesaufgaben</b><span class="muted" style="font-size:15px;font-weight:800">Bonus +20</span></div><div class="quests" id="quests"></div></div>
   <div class="tools">
     <button class="tool" id="tCards"><span>🃏</span>Bildkarten<small>umdrehen &amp; merken</small></button>
     <button class="tool" id="tListen"><span>👂</span>Hören<small>nur zuhören</small></button>
@@ -286,12 +302,41 @@ label.l{display:block;font-weight:800;margin:14px 0 6px}
 <div class="fb" id="nfb"><div class="in"><b id="nfbT"></b><p id="nfbP"></p><button class="big" id="nfbNext">Weiter</button></div></div>
 
 <style>
+.tlist{display:grid;gap:14px}
+.tcard{display:flex;align-items:center;gap:16px;border:0;border-radius:24px;padding:16px;text-align:left;color:#2b1d17;box-shadow:0 6px 0 rgba(0,0,0,.1);min-height:104px;width:100%}
+.tcard .te{flex:none;width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.75);display:grid;place-items:center;font-size:40px}
+.tcard b{display:block;font-size:22px;font-weight:900;line-height:1.15}
+.tcard small{display:block;font-size:16px;font-weight:700;opacity:.75}
+.tcard .st{font-size:19px;letter-spacing:1px;white-space:nowrap;color:#7a4b00}
+.chat{display:grid;gap:10px;margin:8px 0 16px}
+.bub{max-width:86%;border-radius:22px;padding:12px 16px;border:0;text-align:left;font-size:21px;font-weight:800;line-height:1.3;color:inherit}.bub.new{animation:pop .3s ease-out}
+.bub small{display:block;font-size:16px;font-weight:600;opacity:.75;margin-top:2px}
+.bub.a{justify-self:start;background:var(--card);border:2px solid var(--line);border-bottom-left-radius:6px}
+.bub.b{justify-self:end;background:var(--red);color:#fff;border-bottom-right-radius:6px}
+.who{font-size:14px;font-weight:800;color:var(--soft);margin:2px 6px -6px}.who.b{text-align:right}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+.say{background:light-dark(#fff6d6,#3a2e10);border:2px solid var(--sun);border-radius:18px;padding:14px;font-size:20px;font-weight:800;margin:8px 0 14px}
+.say small{display:block;font-size:15px;color:var(--soft);font-weight:700}
+.tnext{margin-top:14px}
+</style>
+<section class="view" id="v-talk">
+  <h2>Gespräche</h2>
+  <p class="muted" style="margin-top:-6px">Echte Situationen aus dem Alltag und dem Urlaub. Erst anhören, dann selbst antworten.</p>
+  <div class="tlist" id="tlist"></div>
+</section>
+<section class="view" id="v-talkq">
+  <div class="lhead"><button class="x" id="tQuit" aria-label="Gespräch beenden">×</button><div class="prog"><i id="tBar" style="width:0"></i></div></div>
+  <div id="tex"></div>
+</section>
+
+<style>
 .wl{list-style:none;padding:0;margin:0;display:grid;gap:10px}
 .wl li{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 12px 12px 16px;display:flex;align-items:center;gap:10px}
 .wl .t{flex:1}
 .lpic{width:52px;height:52px;flex:none;display:grid;place-items:center;font-size:36px;border-radius:12px;object-fit:cover}
 .ltip{display:block;font-size:15px;color:var(--soft);line-height:1.3;margin-top:2px}
 .cpic{font-size:22px;margin-right:4px}
+#addForm[hidden]{display:none}
 .imgrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .imgprev{width:72px;height:72px;border:2px dashed var(--line);border-radius:16px;display:grid;place-items:center;font-size:46px;color:var(--soft);flex:none;overflow:hidden}
 .imgprev img{width:100%;height:100%;object-fit:cover}
@@ -309,8 +354,10 @@ label.l{display:block;font-weight:800;margin:14px 0 6px}
 .empty{text-align:center;padding:30px 10px;color:var(--soft)}
 </style>
 <section class="view" id="v-words">
-  <h2>Meine Wörter</h2>
-  <form class="card" id="addForm" autocomplete="off">
+  <h2>Wörter</h2>
+  <div class="tabs"><button class="on" data-go="words">Meine Wörter</button><button data-go="sug">Neue entdecken</button></div>
+  <button class="big sun" id="addOpen" style="margin-top:0">+ Eigenes Wort eintragen</button>
+  <form class="card" id="addForm" autocomplete="off" hidden>
     <label class="l" for="inDe">Auf Deutsch</label>
     <input type="text" id="inDe" placeholder="z. B. der Löffel">
     <label class="l" for="inEs">Auf Spanisch</label>
@@ -339,7 +386,8 @@ label.l{display:block;font-weight:800;margin:14px 0 6px}
 .chip.have::after{content:" ✓";color:var(--ok);font-weight:900}
 </style>
 <section class="view" id="v-sug">
-  <h2>Pacos Vorschläge</h2>
+  <h2>Wörter</h2>
+  <div class="tabs"><button data-go="words">Meine Wörter</button><button class="on" data-go="sug">Neue entdecken</button></div>
   <p class="muted" style="margin-top:-6px">Tippe ein Wort an, um es zu deinen Wörtern zu legen. Grün heißt: hast du schon.</p>
   <div id="sugList"></div>
 </section>
@@ -349,19 +397,35 @@ label.l{display:block;font-weight:800;margin:14px 0 6px}
 .seg button{flex:1;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:12px;font-weight:800;min-height:52px}
 .seg button.on{background:var(--red);border-color:var(--red);color:#fff}
 textarea{min-height:110px;font-size:14px}
+.pstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.bars{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;height:150px;align-items:end;margin-top:10px}
+.bc{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:12px;font-weight:800;color:var(--soft)}
+.bc i{display:block;width:100%;background:var(--sun);border-radius:6px 6px 2px 2px;min-height:3px}.bc i.now{background:var(--red)}
+.bc .bv{font-size:11px;min-height:15px}
+.about{text-align:center;color:var(--soft);font-size:15px;margin:22px 0 0}
 </style>
 <section class="view" id="v-set">
-  <h2>Einstellungen</h2>
+  <h2>Mehr</h2>
+  <h3 style="margin-top:4px">Dein Fortschritt</h3>
+  <div class="pstats" id="pStats"></div>
+  <div class="card"><b>Punkte der letzten 14 Tage</b><div class="bars" id="pBars"></div></div>
+  <h3>Einstellungen</h3>
   <div class="card">
-    <label class="l" for="setName">Dein Name</label>
-    <input type="text" id="setName" placeholder="z. B. Oma Inge">
+    <label class="l" for="setName" style="margin-top:0">Dein Name</label>
+    <input type="text" id="setName" placeholder="z. B. Inge">
+    <label class="l">Schriftgröße</label>
+    <div class="seg" id="setFs"><button data-v="1">Normal</button><button data-v="1.12" style="font-size:21px">Groß</button><button data-v="1.25" style="font-size:23px">Sehr groß</button></div>
     <label class="l">Lektionen pro Tag</label>
     <div class="seg" id="setGoal"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div>
     <label class="l">Sprechtempo</label>
     <div class="seg" id="setRate"><button data-v="0.6">Langsam</button><button data-v="0.85">Normal</button></div>
     <button class="btn" id="testVoice" style="margin-top:12px;width:100%">Stimme testen: „Buenos días“</button>
+    <label class="l">Töne bei richtig und falsch</label>
+    <div class="seg" id="setSound"><button data-v="1">An</button><button data-v="0">Aus</button></div>
     <label class="l">Tippen üben</label>
     <div class="seg" id="setType"><button data-v="1">An</button><button data-v="0">Aus</button></div>
+    <div id="micSet"><label class="l">Nachsprechen mit Mikrofon</label>
+    <div class="seg" id="setMic"><button data-v="1">An</button><button data-v="0">Aus</button></div></div>
   </div>
   <h3>Sicherung</h3>
   <div class="card">
@@ -371,27 +435,46 @@ textarea{min-height:110px;font-size:14px}
     <div class="row" style="margin-top:10px"><button class="btn" id="bkCopy">Kopieren</button><button class="btn red" id="bkLoad">Code laden</button></div>
     <p class="hint muted" id="bkHint"></p>
   </div>
+  <p class="about">Spanisch mit Paco · Version 2.0<br>Spanisch lernen in deinem Tempo – mit großen Knöpfen, Bildern und viel Geduld.</p>
 </section>
+
 
 <style>
 .onb{text-align:center}
-.onb .paco{width:160px;height:180px}
+.onb .paco{width:170px;height:190px}
+.ostep{display:none}.ostep.on{display:block;animation:pop .3s ease-out}
+.odots{display:flex;justify-content:center;gap:8px;margin:6px 0 18px}.odots i{width:12px;height:12px;border-radius:50%;background:var(--line)}.odots i.on{background:var(--red);width:30px;border-radius:99px}
+.feat{display:grid;gap:12px;text-align:left;margin:16px 0}
+.feat div{display:flex;gap:14px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;font-size:19px;font-weight:700;line-height:1.3}
+.feat span{font-size:36px;flex:none}
 .pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0;text-align:left}
 .pick button{border:2px solid var(--line);border-bottom-width:5px;background:var(--card);border-radius:16px;padding:14px;font-weight:800;font-size:18px;min-height:60px}
 .pick button.on{border-color:var(--ok);background:var(--okbg)}
 </style>
 <section class="view" id="v-onb">
-  <div class="onb">
+  <div class="odots" id="odots"><i class="on"></i><i></i><i></i></div>
+  <div class="ostep on" data-s="0"><div class="onb">
     <svg class="paco" viewBox="0 0 150 170"><use href="#pacoSym"/></svg>
     <h2>¡Hola! Ich bin Paco.</h2>
-    <p>Ich helfe dir, jeden Tag ein paar spanische Wörter zu lernen.</p>
-  </div>
-  <label class="l" for="onbName">Wie heißt du?</label>
-  <input type="text" id="onbName" placeholder="z. B. Oma Inge">
-  <label class="l">Womit möchtest du anfangen?</label>
-  <div class="pick" id="onbPick"></div>
-  <button class="big" id="onbGo">Los geht's</button>
+    <p style="font-size:21px">Mit mir lernst du Spanisch – Schritt für Schritt und ganz in deinem Tempo.</p>
+  </div><button class="big" data-onext="1">Weiter</button></div>
+  <div class="ostep" data-s="1"><h2>So funktioniert's</h2>
+    <div class="feat">
+      <div><span>🖼️</span>Bilder und Eselsbrücken helfen dir beim Merken.</div>
+      <div><span>🔊</span>Jedes Wort und jeder Satz wird dir vorgelesen.</div>
+      <div><span>💬</span>Echte Gespräche für den Alltag und den Urlaub.</div>
+      <div><span>⏱️</span>Schon 5 Minuten am Tag bringen dich weiter.</div>
+    </div><button class="big" data-onext="2">Weiter</button></div>
+  <div class="ostep" data-s="2"><h2>Fast geschafft</h2>
+    <label class="l" for="onbName">Wie heißt du?</label>
+    <input type="text" id="onbName" placeholder="z. B. Inge">
+    <label class="l">Wie groß soll die Schrift sein?</label>
+    <div class="seg" id="onbFs"><button data-v="1">Normal</button><button data-v="1.12" style="font-size:21px">Groß</button><button data-v="1.25" style="font-size:23px">Sehr groß</button></div>
+    <label class="l">Womit möchtest du anfangen?</label>
+    <div class="pick" id="onbPick"></div>
+    <button class="big" id="onbGo">Los geht's</button></div>
 </section>
+
 
 </main>
 
@@ -404,11 +487,12 @@ body.lesson nav{display:none}
 </style>
 <nav id="nav">
   <button data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Lernen</button>
+  <button data-v="talk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>Gespräche</button>
   <button data-v="num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L7 20M17 4l-2 16M4 9h16M3 15h16"/></svg>Zahlen</button>
   <button data-v="words"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M8 9h7M8 13h5"/></svg>Wörter</button>
-  <button data-v="sug"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Vorschläge</button>
-  <button data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.8 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.8-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.8H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.8-1.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.8 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.8H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Optionen</button>
+  <button data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Mehr</button>
 </nav>
+<div class="toast" id="toast" role="status"></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="pacoSym" viewBox="0 0 150 170"></symbol><symbol id="spkSym" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#2b1d17"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" stroke="#2b1d17" stroke-width="2.2" fill="none" stroke-linecap="round"/></symbol></defs></svg>
 
@@ -426,7 +510,9 @@ const CATS = [
  ["Zeit & Wetter",`heute|hoy;morgen|mañana;gestern|ayer;jetzt|ahora;der Tag|el día;die Woche|la semana;der Monat|el mes;das Jahr|el año;die Uhr|el reloj;Montag|lunes;Dienstag|martes;Mittwoch|miércoles;Donnerstag|jueves;Freitag|viernes;Samstag|sábado;Sonntag|domingo;die Sonne|el sol;der Regen|la lluvia;der Wind|el viento;Es ist warm|hace calor;Es ist kalt|hace frío;Es ist schön|hace buen tiempo`],
  ["Körper & Gesundheit",`der Kopf|la cabeza;die Hand|la mano;der Fuß|el pie;der Arm|el brazo;das Bein|la pierna;das Auge|el ojo;das Ohr|la oreja;der Mund|la boca;der Zahn|el diente;der Bauch|la barriga;der Rücken|la espalda;das Herz|el corazón;der Arzt|el médico;die Ärztin|la médica;Es tut mir weh|me duele;die Tablette|la pastilla;das Krankenhaus|el hospital;Hilfe!|¡socorro!;müde (als Frau)|cansada;krank (als Frau)|enferma`],
  ["Unterwegs & Urlaub",`der Bus|el autobús;der Zug|el tren;das Auto|el coche;das Flugzeug|el avión;der Bahnhof|la estación;der Flughafen|el aeropuerto;das Hotel|el hotel;der Strand|la playa;das Meer|el mar;die Stadt|la ciudad;die Straße|la calle;die Kirche|la iglesia;links|a la izquierda;rechts|a la derecha;geradeaus|todo recto;Wo ist …?|¿dónde está?;die Toilette|el servicio;die Fahrkarte|el billete`],
- ["Kleine Wörter & Gefühle",`und|y;aber|pero;sehr|muy;viel|mucho;wenig|poco;gut|bien;schlecht|mal;schön|bonito;groß|grande;klein|pequeño;neu|nuevo;alt|viejo;froh (als Frau)|contenta;Ich liebe dich|te quiero;Ich habe Hunger|tengo hambre;Ich habe Durst|tengo sed;Wie schön!|¡qué bonito!;Prost!|¡salud!`]
+ ["Kleine Wörter & Gefühle",`und|y;aber|pero;sehr|muy;viel|mucho;wenig|poco;gut|bien;schlecht|mal;schön|bonito;groß|grande;klein|pequeño;neu|nuevo;alt|viejo;froh (als Frau)|contenta;Ich liebe dich|te quiero;Ich habe Hunger|tengo hambre;Ich habe Durst|tengo sed;Wie schön!|¡qué bonito!;Prost!|¡salud!`],
+ ["Tiere & Natur",`der Vogel|el pájaro;das Pferd|el caballo;die Kuh|la vaca;das Schwein|el cerdo;das Huhn|la gallina;der Fisch (im Wasser)|el pez;das Schaf|la oveja;die Biene|la abeja;der Schmetterling|la mariposa;der Baum|el árbol;der Berg|la montaña;der Fluss|el río;der Himmel|el cielo;der Mond|la luna;der Stern|la estrella;die Insel|la isla`],
+ ["Kleidung",`das Hemd|la camisa;die Hose|el pantalón;das Kleid|el vestido;der Rock|la falda;die Jacke|la chaqueta;der Mantel|el abrigo;die Schuhe|los zapatos;die Socken|los calcetines;der Hut|el sombrero;der Schal|la bufanda;die Handschuhe|los guantes;der Pullover|el jersey;der Schlafanzug|el pijama;der Regenschirm|el paraguas;die Handtasche|el bolso`]
 ].map(([name,s],ci)=>({name,ci,words:s.split(';').map(p=>{const [de,es]=p.split('|');return {de,es}})}));
 
 // ---------- Bilder & Pacos Eselsbrücken (spanisches Wort | Bild | Eselsbrücke) ----------
@@ -646,7 +732,38 @@ te quiero|💕|„quiero“ heißt ich will – ich will dich: ich liebe dich.
 tengo hambre|🤤|„hambre“ – Hunger auf einen Hamburger!
 tengo sed|🥤|„sed“ – Durst, ich setz mich hin und trinke.
 ¡qué bonito!|🤩|„¡Qué bonito!“ – wie schön!
-¡salud!|🥂|„salud“ – Gesundheit beim Anstoßen: Prost!`.split('\n').forEach(l=>{const [es,img,tip]=l.split('|');PICS[es.toLowerCase()]={img,tip}});
+¡salud!|🥂|„salud“ – Gesundheit beim Anstoßen: Prost!
+el pájaro|🐦|„pájaro“ – der Vogel hüpft: pa-pa-pájaro.
+el caballo|🐴|„caballo“ – wie der Kavalier hoch zu Ross.
+la vaca|🐄|Die Kuh wackelt mit dem Kopf – vaca.
+el cerdo|🐖|„cerdo“ – das Schwein wühlt in der Erde.
+la gallina|🐔|„gallina“ – das Huhn gackert laut.
+el pez|🐠|„pez“ – kurz und flink wie ein kleiner Fisch.
+la oveja|🐑|„O weh!“, sagt das Schaf beim Scheren – oveja.
+la abeja|🐝|Die Biene fliegt ab und zu – abeja.
+la mariposa|🦋|Maria posiert wie ein Schmetterling – mariposa.
+el árbol|🌲|„árbol“ – unter dem Baum ruht man sich aus.
+la montaña|⛰️|„montaña“ – wie das Montafon in den Bergen.
+el río|🏞️|„río“ – Rio de Janeiro heißt „Fluss des Januars“.
+el cielo|☁️|Der Himmel ist das Ziel – cielo.
+la luna|🌕|„luna“ – wie der Lunapark unterm Mond.
+la estrella|⭐|„estrella“ – ein Stern, der strahlt.
+la isla|🏝️|„isla“ – fast wie „Insel“.
+la camisa|👔|„camisa“ – wie die Chemise, das Hemd.
+el pantalón|👖|„pantalón“ – wie die Pantalons, die Hose.
+el vestido|👗|„vestido“ – festlich gekleidet: das Kleid.
+la falda|💃|Der Rock hat schöne Falten – falda.
+la chaqueta|🧥|„chaqueta“ – wie das Jackett.
+el abrigo|🌬️|„abrigo“ heißt auch Schutz – der Mantel schützt vor Kälte.
+los zapatos|👞|„zapatos“ – mit den Schuhen zappeln.
+los calcetines|🧦|„calcetines“ – warme Socken für kalte Zehen.
+el sombrero|👒|Den großen Sombrero kennt jeder aus Mexiko.
+la bufanda|🧣|Der Schal macht „buff“ – schön warm: bufanda.
+los guantes|🧤|„guantes“ – fast wie französisch „gants“.
+el jersey|🧶|„jersey“ – wie der Jersey-Stoff.
+el pijama|🥱|„pijama“ – fast wie „Pyjama“.
+el paraguas|☂️|„para aguas“ – gegen das Wasser: der Regenschirm.
+el bolso|👛|„bolso“ – wie bolsa, nur mit -o.`.split('\n').forEach(l=>{const [es,img,tip]=l.split('|');PICS[es.toLowerCase()]={img,tip}});
 const picOf=es=>PICS[String(es).trim().toLowerCase()]||null;
 const EMOJI=['🍎','🍐','🍋','🍓','🍒','🥕','🧅','🧄','🥒','🌽','🥗','🍝','🍕','🥪','🧁','🍫','🍯','🫖','🍺','🧃','🏠','🛏️','🪑','🚿','🧹','🧺','🧴','🪥','🧦','👕','👗','👖','🧥','👟','🎩','🧣','🧤','🌂','👛','📖','✉️','📰','✂️','🧵','🪡','📷','🎵','🎄','🎁','🕯️','🐦','🐟','🐄','🐖','🐑','🐴','🌻','🌲','⛰️','🌧️','❄️','🌈','🚲','🚕','⛵','🏰','💐','💤','😊','❤️'];
 
@@ -655,7 +772,7 @@ const KEY='oma-spanisch-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dayNum=s=>{const [y,m,d]=s.split('-').map(Number);return Math.round(new Date(y,m-1,d).getTime()/864e5)};
 let S;
-function blank(){return {num:{},name:'',words:[],xp:0,streak:0,lastDay:'',doneDay:'',doneCount:0,goal:1,rate:0.6,typing:1,started:false,nid:1,lessons:0,best:0,days:[]}}
+function blank(){return {fs:1,sound:1,mic:1,talk:{},log:{},num:{},name:'',words:[],xp:0,streak:0,lastDay:'',doneDay:'',doneCount:0,goal:1,rate:0.6,typing:1,started:false,nid:1,lessons:0,best:0,days:[]}}
 try{S=JSON.parse(localStorage.getItem(KEY))||blank()}catch(e){S=blank()}
 S=Object.assign(blank(),S);if(!S.lessons&&S.lastDay){S.lessons=S.doneCount||1;S.best=Math.max(S.best,S.streak);if(!S.days.length)S.days=[S.lastDay]}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
@@ -688,15 +805,16 @@ const known=()=>S.words.filter(w=>w.lvl>=3).length;
 
 // ---------- Navigation ----------
 let cur='home';
-function show(v){cur=v;$('fb').className='fb';$('nfb').className='fb';document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));document.body.classList.toggle('lesson',v==='lesson'||v==='onb'||v==='cards'||v==='numq');window.scrollTo(0,0);
- if(v==='home')renderHome();if(v==='num')renderNum();if(v==='words')renderWords();if(v==='sug')renderSug();if(v==='set')renderSet()}
+function show(v){cur=v;$('fb').className='fb';$('nfb').className='fb';document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(v==='sug'&&b.dataset.v==='words')));document.body.classList.toggle('lesson',v==='lesson'||v==='onb'||v==='cards'||v==='numq'||v==='talkq');window.scrollTo(0,0);
+ if(v==='home'){renderHome();checkQuests()}if(v==='talk')renderTalk();if(v==='num')renderNum();if(v==='words')renderWords();if(v==='sug')renderSug();if(v==='set'){renderSet();renderProg()}}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
 
 function checkStreak(){if(S.lastDay&&dayNum(today())-dayNum(S.lastDay)>1){S.streak=0;save()}}
-function header(){$('hStreak').textContent=S.streak+(S.streak===1?' Tag':' Tage');$('hTitle').textContent=S.name?'Spanisch für '+S.name:'Spanisch mit Paco'}
+function header(){$('hStreak').textContent='🔥 '+S.streak+(S.streak===1?' Tag':' Tage');$('hTitle').textContent=S.name?'Spanisch für '+S.name:'Spanisch mit Paco'}
 
 const GREET=[['¡Hola, {n}!','Schön, dass du da bist.'],['¡Buenos días, {n}!','Bereit für ein paar Wörter?'],['¡Vamos, {n}!','Das heißt: Los geht\'s!'],['¡Qué bien, {n}!','Jeden Tag ein bisschen – perfekt.']];
-const UNIT=[['👋','#4dabf7','#e7f5ff'],['👵','#f783ac','#fff0f6'],['🍎','#ff6b6b','#fff5f5'],['🏠','#ffa94d','#fff4e6'],['🛒','#51cf66','#ebfbee'],['🔢','#845ef7','#f3f0ff'],['🎨','#fcc419','#fff9db'],['☀️','#ff922b','#fff4e6'],['❤️','#f06595','#fff0f6'],['✈️','#339af0','#e7f5ff'],['💬','#20c997','#e6fcf5']];
+const UNIT=[['👋','#4dabf7','#e7f5ff'],['👵','#f783ac','#fff0f6'],['🍎','#ff6b6b','#fff5f5'],['🏠','#ffa94d','#fff4e6'],['🛒','#51cf66','#ebfbee'],['🔢','#845ef7','#f3f0ff'],['🎨','#fcc419','#fff9db'],['☀️','#ff922b','#fff4e6'],['❤️','#f06595','#fff0f6'],['✈️','#339af0','#e7f5ff'],['💬','#20c997','#e6fcf5'],['🐦','#94d82d','#f4fce3'],['👗','#e64980','#fff0f6']];
 const CARDBG=['linear-gradient(150deg,#ffe066,#ffa94d)','linear-gradient(150deg,#a5d8ff,#74c0fc)','linear-gradient(150deg,#b2f2bb,#69db7c)','linear-gradient(150deg,#ffc9c9,#ff8787)','linear-gradient(150deg,#d0bfff,#b197fc)','linear-gradient(150deg,#ffd8a8,#ffc078)'];
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const seeded=(arr,seed)=>{let x=seed;return arr.map(v=>({v,k:(x=(x*9301+49297)%233280)})).sort((a,b)=>a.k-b.k).map(o=>o.v)};
@@ -735,11 +853,133 @@ function renderHome(){checkStreak();header();renderCar();
  $('week').innerHTML=wk;
  $('path').innerHTML=CATS.map(c=>{const s=catStat(c.ci),u=UNIT[c.ci%UNIT.length],p=Math.round(s.known/s.total*100);
   return `<button class="unit" data-u="${c.ci}"><div class="node" style="--c:${u[1]};--c2:${u[2]};--p:${p}%"><span>${u[0]}</span></div><div><b>${esc(c.name)} ${p>=100?'<span class="crown">👑</span>':''}</b><small>${s.have?s.known+' von '+s.total+' gekonnt':'Noch nicht angefangen'}</small></div></button>`}).join('');
+ $('quests').innerHTML=quests().map(([e,t,v,m])=>`<div class="qrow ${v>=m?'done':''}"><span>${e}</span><div><b>${esc(t)}</b><div class="qbar"><i style="width:${v/m*100}%"></i></div></div><em>${v>=m?'✓ fertig':v+'/'+m}</em></div>`).join('');
  $('badges').innerHTML=badges().map(([e,t,on])=>`<div class="bdg ${on?'':'off'}"><span>${e}</span>${esc(t)}</div>`).join('');
 }
 $('path').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(b)startLesson({cat:+b.dataset.u})});
 $('tListen').onclick=()=>{if(S.words.length<2)return startLesson({cat:0});startLesson({mode:'listen'})};
 $('tMist').onclick=()=>{const m=S.words.filter(w=>w.f>0||w.lvl===1);if(m.length<2){$('homeHint').textContent='Super – du hast gerade keine Fehler-Wörter!';return}startLesson({mode:'mist'})};
+
+// ---------- Punkte, Tagesaufgaben, Töne, Konfetti, Nachsprechen ----------
+if(!S.log||typeof S.log!=='object')S.log={};
+function addXp(n){S.xp+=n;const t=today();S.log[t]=(S.log[t]||0)+n;const ks=Object.keys(S.log).sort();while(ks.length>90)delete S.log[ks.shift()]}
+function qd(){if(!S.qd||S.qd.d!==today())S.qd={d:today(),les:0,talk:0,num:0,bonus:0};return S.qd}
+function quests(){const q=qd();return [['📘','Eine Lektion machen',Math.min(q.les,1),1],['💬','Ein Gespräch üben',Math.min(q.talk,1),1],['🔢','10 Zahlen richtig',Math.min(q.num,10),10]]}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),3200)}
+function checkQuests(){const q=qd();if(!q.bonus&&quests().every(x=>x[2]>=x[3])){q.bonus=1;addXp(20);save();toast('Alle Tagesaufgaben geschafft! +20 Punkte');celebrate()}}
+let AC=null;
+function tone(seq){if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();let t=AC.currentTime+.01;seq.forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.05);t+=d*.75})}catch(e){}}
+const sOk=()=>tone([[660,.12],[990,.2]]),sNo=()=>tone([[330,.18],[247,.28]]),sWin=()=>tone([[523,.14],[659,.14],[784,.14],[1047,.4]]);
+function confetti(){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){}
+ const c=document.createElement('canvas');c.className='confetti';document.body.appendChild(c);const W=c.width=innerWidth,H=c.height=innerHeight,x=c.getContext('2d');
+ const cols=['#c8102e','#ffc400','#2f9e44','#4dabf7','#f783ac','#845ef7'];
+ const P=Array.from({length:130},()=>({x:Math.random()*W,y:-20-Math.random()*H*.6,r:5+Math.random()*6,c:cols[Math.floor(Math.random()*6)],vy:2.5+Math.random()*3.5,vx:-1.5+Math.random()*3,a:Math.random()*6,va:-.2+Math.random()*.4}));
+ let f=0;const step=()=>{x.clearRect(0,0,W,H);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r,-p.r/3,p.r*2,p.r*.7);x.restore()});if(++f<160)requestAnimationFrame(step);else c.remove()};requestAnimationFrame(step)}
+function celebrate(){sWin();confetti()}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function lev(a,b){const m=[];for(let i=0;i<=a.length;i++){m[i]=[i];for(let j=1;j<=b.length;j++)m[i][j]=i?Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1)):j}return m[a.length][b.length]}
+const close=(a,b)=>{a=stripArt(a);b=stripArt(b);return a===b||a.includes(b)||lev(a,b)<=Math.max(1,Math.floor(b.length*.25))};
+const micHtml=t=>SR&&S.mic?`<div class="micbox"><button class="btn mic" data-mic="${esc(t)}">🎤 Nachsprechen</button><p class="micres"></p></div>`:'';
+function wireMic(root){root.querySelectorAll('[data-mic]').forEach(b=>b.onclick=()=>listen(b.dataset.mic,b.nextElementSibling,b))}
+function listen(exp,out,btn){try{speechSynthesis.cancel()}catch(e){}let r;try{r=new SR()}catch(e){out.textContent='Nachsprechen geht auf diesem Gerät leider nicht.';return}
+ r.lang='es-ES';r.interimResults=false;r.maxAlternatives=4;btn.classList.add('rec');btn.textContent='🎤 Ich höre zu …';out.className='micres';out.textContent='Sprich jetzt laut und deutlich.';
+ let got=false;r.onresult=e=>{got=true;const alts=[...e.results[0]].map(a=>a.transcript);const ok=alts.some(a=>close(a,exp));out.className='micres '+(ok?'ok':'no');out.textContent=ok?'¡Perfecto! Sehr gut ausgesprochen.':'Ich habe „'+alts[0]+'“ verstanden. Versuch es gleich nochmal!';ok?sOk():sNo()};
+ r.onerror=e=>{out.className='micres no';out.textContent=e.error==='not-allowed'?'Bitte erlaube das Mikrofon, dann klappt es.':'Ich habe nichts gehört. Versuch es nochmal.'};
+ r.onend=()=>{btn.classList.remove('rec');btn.textContent='🎤 Nochmal nachsprechen';if(!got&&!out.textContent.includes('Mikrofon')&&!out.className.includes('no')){out.textContent='Ich habe nichts gehört. Versuch es nochmal.'}};
+ try{r.start()}catch(e){btn.classList.remove('rec')}}
+function applyFs(){try{document.documentElement.style.zoom=S.fs||1}catch(e){}}
+applyFs();
+
+// ---------- Mehr: Fortschritt ----------
+function renderProg(){const days=new Set(S.days).size,numK=Object.values(S.num).filter(v=>v>=2).length,talkN=Object.keys(S.talk).length;
+ $('pStats').innerHTML=[[S.xp,'Punkte'],[known(),'Wörter gekonnt'],[numK,'Zahlen gekonnt'],[talkN+' / '+TALKS.length,'Gespräche geübt'],[S.lessons,'Übungen gemacht'],[days,'Tage gelernt']].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
+ const d0=new Date(),arr=[];for(let i=13;i>=0;i--){const d=new Date(d0);d.setDate(d.getDate()-i);arr.push([ymd(d),d])}
+ const mx=Math.max(10,...arr.map(a=>S.log[a[0]]||0));const wd=['S','M','D','M','D','F','S'];
+ $('pBars').innerHTML=arr.map(([k,d],i)=>{const v=S.log[k]||0;return `<div class="bc" title="${v} Punkte"><span class="bv">${v||''}</span><i style="height:${Math.max(3,v/mx*100)}%" class="${i===13?'now':''}"></i><span>${wd[d.getDay()]}</span></div>`}).join('')}
+
+// ---------- Gespräche ----------
+const TALKS=[
+ {t:'Im Café',e:'☕',w:'👨‍🍳',c:'linear-gradient(150deg,#ffe066,#ffa94d)',l:`A|¡Hola! ¿Qué desea?|Hallo! Was möchten Sie?
+B|Un café con leche, por favor.|Einen Milchkaffee, bitte.
+A|¿Algo más?|Sonst noch etwas?
+B|Sí, un vaso de agua.|Ja, ein Glas Wasser.
+A|Muy bien. Son tres euros.|Sehr gut. Das macht drei Euro.
+B|Aquí tiene. ¡Gracias!|Bitte schön. Danke!`},
+ {t:'Kennenlernen',e:'🤝',w:'👩',c:'linear-gradient(150deg,#a5d8ff,#74c0fc)',l:`A|¡Hola! ¿Cómo te llamas?|Hallo! Wie heißt du?
+B|Me llamo Ana. ¿Y tú?|Ich heiße Ana. Und du?
+A|Me llamo Carmen. ¿De dónde eres?|Ich heiße Carmen. Woher kommst du?
+B|Soy de Alemania.|Ich komme aus Deutschland.
+A|¡Qué bien! ¿Hablas español?|Wie schön! Sprichst du Spanisch?
+B|Un poco. Estoy aprendiendo.|Ein bisschen. Ich lerne gerade.`},
+ {t:'Auf dem Markt',e:'🍅',w:'👨‍🌾',c:'linear-gradient(150deg,#b2f2bb,#69db7c)',l:`A|Buenos días. ¿Qué quiere?|Guten Tag. Was möchten Sie?
+B|Un kilo de tomates, por favor.|Ein Kilo Tomaten, bitte.
+A|Aquí tiene. ¿Algo más?|Bitte schön. Sonst noch etwas?
+B|¿Cuánto cuestan las naranjas?|Wie viel kosten die Orangen?
+A|Dos euros el kilo.|Zwei Euro das Kilo.
+B|Vale, un kilo también.|Gut, auch ein Kilo.`},
+ {t:'Nach dem Weg fragen',e:'🗺️',w:'👮',c:'linear-gradient(150deg,#d0bfff,#b197fc)',l:`B|Perdón, ¿dónde está la playa?|Entschuldigung, wo ist der Strand?
+A|Todo recto y luego a la derecha.|Geradeaus und dann rechts.
+B|¿Está lejos?|Ist es weit?
+A|No, está muy cerca. Cinco minutos.|Nein, ganz nah. Fünf Minuten.
+B|¡Muchas gracias!|Vielen Dank!
+A|De nada. ¡Buen día!|Gern geschehen. Schönen Tag!`},
+ {t:'Im Restaurant',e:'🍽️',w:'🤵',c:'linear-gradient(150deg,#ffc9c9,#ff8787)',l:`A|¿Qué va a tomar?|Was nehmen Sie?
+B|La sopa del día y pescado, por favor.|Die Tagessuppe und Fisch, bitte.
+A|¿Y para beber?|Und zum Trinken?
+B|Una copa de vino tinto.|Ein Glas Rotwein.
+A|¿Todo bien?|Ist alles gut?
+B|Sí, muy rico. La cuenta, por favor.|Ja, sehr lecker. Die Rechnung, bitte.`},
+ {t:'Beim Arzt',e:'🩺',w:'👩‍⚕️',c:'linear-gradient(150deg,#c3fae8,#63e6be)',l:`A|Buenos días. ¿Qué le pasa?|Guten Tag. Was fehlt Ihnen?
+B|Me duele la cabeza.|Ich habe Kopfschmerzen.
+A|¿Desde cuándo?|Seit wann?
+B|Desde ayer.|Seit gestern.
+A|Tome esta pastilla dos veces al día.|Nehmen Sie diese Tablette zweimal am Tag.
+B|Muchas gracias, doctora.|Vielen Dank, Frau Doktor.`},
+ {t:'Im Hotel',e:'🏨',w:'💁‍♀️',c:'linear-gradient(150deg,#ffd8a8,#ffc078)',l:`B|Buenas tardes. Tengo una reserva.|Guten Tag. Ich habe eine Reservierung.
+A|¿Su nombre, por favor?|Ihr Name, bitte?
+B|Ana Schmidt.|Ana Schmidt.
+A|Muy bien. Su habitación es la doce.|Sehr gut. Ihr Zimmer ist die Zwölf.
+B|¿A qué hora es el desayuno?|Um wie viel Uhr gibt es Frühstück?
+A|De siete a diez.|Von sieben bis zehn.`},
+ {t:'Telefon mit der Familie',e:'📞',w:'👧',c:'linear-gradient(150deg,#fcc2d7,#f783ac)',l:`A|¿Diga?|Hallo? (am Telefon)
+B|¡Hola, cariño! Soy la abuela.|Hallo, Schatz! Hier ist die Oma.
+A|¡Hola, abuela! ¿Cómo estás?|Hallo Oma! Wie geht es dir?
+B|Muy bien, gracias. ¿Y tú?|Sehr gut, danke. Und dir?
+A|Bien. ¡Te quiero mucho!|Gut. Ich hab dich sehr lieb!
+B|Yo también. ¡Un beso!|Ich dich auch. Ein Küsschen!`}
+].map((d,i)=>Object.assign(d,{id:i,lines:d.l.split('\n').map(x=>{const [w,es,de]=x.split('|');return {w,es,de}})}));
+if(!S.talk||typeof S.talk!=='object')S.talk={};
+const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+function renderTalk(){$('tlist').innerHTML=TALKS.map(d=>`<button class="tcard" data-t="${d.id}" style="background:${d.c}"><span class="te">${d.e}</span><span style="flex:1"><b>${esc(d.t)}</b><small>${d.lines.length} Sätze · <span class="st" aria-label="${S.talk[d.id]||0} von 3 Sternen">${stars(S.talk[d.id]||0)}</span></small></span></button>`).join('')}
+$('tlist').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)startTalk(+b.dataset.t)});
+let T=null;
+function bubble(d,x,i){return `<div class="who ${x.w==='B'?'b':''}">${x.w==='B'?'Du':d.w+' '+esc(d.t==='Telefon mit der Familie'?'Enkelin':'Gegenüber')}</div><button class="bub ${x.w==='B'?'b':'a'} ${T&&T.ph==='listen'&&i===T.shown-1&&i>0?'new':''}" data-line="${i}">${esc(x.es)}<small>${esc(x.de)}</small></button>`}
+function startTalk(id){const d=TALKS[id];T={d,ph:'listen',shown:1,items:d.lines.map((x,i)=>i).filter(i=>d.lines[i].w==='B'),k:0,right:0};show('talkq');drawTalk();setTimeout(()=>say(d.lines[0].es),300)}
+function drawTalk(){const d=T.d,box=$('tex');
+ if(T.ph==='listen'){$('tBar').style.width=(T.shown/d.lines.length*40)+'%';
+  box.innerHTML=`<p class="ask">${d.e} ${esc(d.t)} – erst einmal anhören</p><div class="chat">${d.lines.slice(0,T.shown).map((x,i)=>bubble(d,x,i)).join('')}</div>`+(T.shown<d.lines.length?`<button class="big" id="tMore">Weiter</button>`:`<button class="big ghost" id="tAll">Noch einmal alles anhören</button><button class="big" id="tGo">Jetzt selbst antworten</button>`);
+  box.querySelectorAll('[data-line]').forEach(b=>b.onclick=()=>say(d.lines[+b.dataset.line].es));
+  if($('tMore'))$('tMore').onclick=()=>{T.shown++;drawTalk();say(d.lines[T.shown-1].es);const c=box.querySelector('.chat');c.lastElementChild.scrollIntoView({behavior:'smooth',block:'center'})};
+  if($('tAll'))$('tAll').onclick=()=>playAll(d.lines.map(x=>x.es));
+  if($('tGo'))$('tGo').onclick=()=>{T.ph='quiz';drawTalk()};return}
+ if(T.k>=T.items.length)return endTalk();
+ $('tBar').style.width=(40+T.k/T.items.length*60)+'%';
+ const li=T.items[T.k],x=d.lines[li],prev=li>0?d.lines[li-1]:null;
+ const others=shuffle(TALKS.filter(o=>o!==d).flatMap(o=>o.lines.filter(y=>y.w==='B'))).filter(y=>norm(y.es)!==norm(x.es)).slice(0,2);
+ const opts=shuffle([x].concat(others));
+ box.innerHTML=`<p class="ask">${d.e} ${esc(d.t)} – du bist dran</p><div class="chat">${prev?bubble(d,prev,li-1):''}</div><div class="say"><small>Du möchtest sagen:</small>„${esc(x.de)}“</div><div class="opts">${opts.map((o,i)=>`<button class="opt" data-o="${i}">${esc(o.es)}</button>`).join('')}</div><div id="tRes"></div>`;
+ if(prev){setTimeout(()=>say(prev.es),250);box.querySelector('[data-line]').onclick=()=>say(prev.es)}
+ let done=false;box.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(done)return;done=true;const ok=opts[+b.dataset.o]===x;b.classList.add(ok?'right':'wrong');if(!ok)box.querySelectorAll('[data-o]').forEach(c=>{if(opts[+c.dataset.o]===x)c.classList.add('right')});
+  if(ok){T.right++;sOk()}else sNo();say(x.es);
+  $('tRes').innerHTML=`<p style="font-size:20px;font-weight:800;color:${ok?'var(--ok)':'var(--bad)'};margin:14px 0 4px">${ok?PRAISE[Math.floor(Math.random()*PRAISE.length)]:'Nicht ganz – so sagt man es:'} </p>${ok?'':`<p style="font-size:20px;font-weight:800;margin:0">${esc(x.es)}</p>`}${micHtml(x.es)}<button class="big tnext" id="tNext">Weiter</button>`;
+  wireMic($('tRes'));$('tNext').onclick=()=>{T.k++;drawTalk()};$('tNext').scrollIntoView({behavior:'smooth',block:'end'})})}
+function playAll(list){try{speechSynthesis.cancel();list.forEach(t=>{const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';if(voice)u.voice=voice;u.rate=S.rate;speechSynthesis.speak(u)})}catch(e){}}
+function endTalk(){const d=T.d,n=T.items.length,st=T.right===n?3:T.right>=n*.6?2:1;S.talk[d.id]=Math.max(S.talk[d.id]||0,st);
+ const xp=10+T.right*2;addXp(xp);S.lessons++;markDay();qd().talk++;const t=today();if(S.doneDay!==t){S.doneDay=t;S.doneCount=0}S.doneCount++;save();header();
+ $('tBar').style.width='100%';
+ $('tex').innerHTML=`<div class="done-box"><svg class="paco" viewBox="0 0 150 170"><use href="#pacoSym"/></svg><h2>¡Muy bien!</h2><p style="font-size:21px">Gespräch „${esc(d.t)}“ geschafft!</p><p style="font-size:44px;color:var(--sund);margin:0">${stars(st)}</p><div class="stats"><div class="stat"><b>+${xp}</b><span>Punkte</span></div><div class="stat"><b>${T.right}/${n}</b><span>richtig</span></div><div class="stat"><b>${S.streak}</b><span>Tage in Folge</span></div></div><button class="big" id="tEnd">Fertig</button></div>`;
+ celebrate();$('tEnd').onclick=()=>{T=null;show('talk')}}
+$('tQuit').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}T=null;show('talk')};
 
 // ---------- Zahlen bis 100 ----------
 const NU=['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciséis','diecisiete','dieciocho','diecinueve','veinte','veintiuno','veintidós','veintitrés','veinticuatro','veinticinco','veintiséis','veintisiete','veintiocho','veintinueve'];
@@ -817,7 +1057,7 @@ function nextNum(){
 }
 function pickNum(b,v,n,box){if(N.lock)return;N.lock=true;const ok=v===n;b.classList.add(ok?'right':'wrong');if(!ok)box.querySelectorAll('.opt').forEach(c=>{if(+c.dataset.v===n)c.classList.add('right')});say(nEs(n));doneNum(ok,n,nEs(n))}
 function doneNum(ok,n,phrase){N.answered++;
- if(ok){N.right++;S.num[n]=Math.min(3,nSc(n)+1)}else{S.num[n]=Math.max(0,nSc(n)-1);N.wrong.push(n);if(N.q.length<18)N.q.push({t:'see',n})}
+ if(ok){N.right++;qd().num++;S.num[n]=Math.min(3,nSc(n)+1);sOk()}else{sNo();S.num[n]=Math.max(0,nSc(n)-1);N.wrong.push(n);if(N.q.length<18)N.q.push({t:'see',n})}
  save();const f=$('nfb');f.className='fb on '+(ok?'ok':'no');
  $('nfbT').textContent=ok?PRAISE[Math.floor(Math.random()*PRAISE.length)]:'Nicht ganz.';
  $('nfbP').textContent=(ok?'':'Richtig ist: ')+n+' = '+phrase+(ok?'':' – das üben wir gleich nochmal.');
@@ -825,10 +1065,10 @@ function doneNum(ok,n,phrase){N.answered++;
 $('nfbNext').onclick=()=>{N.i++;nextNum()};
 $('nQuit').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}N=null;show('num')};
 function endNum(){$('nBar').style.width='100%';
- const xp=10+N.right;S.xp+=xp;S.lessons++;markDay();const t=today();if(S.doneDay!==t){S.doneDay=t;S.doneCount=0}S.doneCount++;save();header();
+ const xp=10+N.right;addXp(xp);S.lessons++;markDay();const t=today();if(S.doneDay!==t){S.doneDay=t;S.doneCount=0}S.doneCount++;save();header();
  const pct=N.answered?Math.round(N.right/N.answered*100):100;
  $('nex').innerHTML=`<div class="done-box"><svg class="paco" viewBox="0 0 150 170"><use href="#pacoSym"/></svg><h2>¡Muy bien!</h2><p style="font-size:21px">${esc(N.l.name)} geschafft!</p><div class="stats"><div class="stat"><b>+${xp}</b><span>Punkte</span></div><div class="stat"><b>${pct}%</b><span>richtig</span></div><div class="stat"><b>${N.li>=0?lvStat(N.li)+'%':'–'}</b><span>Stufe gekonnt</span></div></div><button class="big" id="nAgain" style="background:#7048e8;box-shadow:0 6px 0 #4c2ea3">Nochmal üben</button><button class="big ghost" id="nEnd">Fertig</button></div>`;
- say('¡Muy bien!');const li=N.li;$('nAgain').onclick=()=>startNum(li);$('nEnd').onclick=()=>{N=null;show('num')}}
+ celebrate();setTimeout(()=>say('¡Muy bien!'),700);const li=N.li;$('nAgain').onclick=()=>startNum(li);$('nEnd').onclick=()=>{N=null;show('num')}}
 
 // ---------- Bildkarten ----------
 let C=null;
@@ -836,7 +1076,7 @@ function startCards(){let d=S.words.filter(isDue).concat(S.words.filter(w=>w.lvl
  if(!d.length){$('homeHint').textContent='Leg zuerst ein paar Wörter an.';return}
  C={d,i:0,ok:0};show('cards');drawCard()}
 function drawCard(){const box=$('cBox');$('cBar').style.width=(C.i/C.d.length*100)+'%';
- if(C.i>=C.d.length){S.xp+=C.ok;markDay();save();box.innerHTML=`<div class="done-box"><svg class="paco" viewBox="0 0 150 170"><use href="#pacoSym"/></svg><h2>¡Muy bien!</h2><p style="font-size:21px">Du wusstest ${C.ok} von ${C.d.length} Karten.</p><button class="big" id="cEnd">Fertig</button></div>`;$('cEnd').onclick=()=>show('home');say('¡Muy bien!');return}
+ if(C.i>=C.d.length){addXp(C.ok);markDay();save();box.innerHTML=`<div class="done-box"><svg class="paco" viewBox="0 0 150 170"><use href="#pacoSym"/></svg><h2>¡Muy bien!</h2><p style="font-size:21px">Du wusstest ${C.ok} von ${C.d.length} Karten.</p><button class="big" id="cEnd">Fertig</button></div>`;$('cEnd').onclick=()=>show('home');celebrate();return}
  const w=C.d[C.i];const p=w.img?(/^data:/.test(w.img)?`<img src="${esc(w.img)}" alt="">`:esc(w.img)):'❓';
  box.innerHTML=`<div class="fc" id="fc"><div class="fci"><div class="fcf"><div class="ph">${p}</div><b>${esc(w.de)}</b><small>Wie heißt das auf Spanisch? Tippe zum Umdrehen.</small></div><div class="fcb"><button class="spk" id="cSp" aria-label="Anhören">${spkIcon}</button><div class="es">${esc(w.es)}</div><div class="de">${esc(w.de)}</div>${w.tip?`<div class="tp">Paco: ${esc(w.tip)}</div>`:''}</div></div></div><div class="fcrow" id="fcBtns" style="visibility:hidden"><button class="big ghost" id="cNo">Nochmal üben</button><button class="big" style="background:var(--ok);box-shadow:0 6px 0 #1f6e2e" id="cYes">Wusste ich!</button></div><p class="fcn">Karte ${C.i+1} von ${C.d.length}</p>`;
  $('fc').onclick=e=>{if(e.target.closest('#cSp')){say(w.es);return}$('fc').classList.toggle('flip');if($('fc').classList.contains('flip')){say(w.es);$('fcBtns').style.visibility='visible'}};
@@ -879,7 +1119,7 @@ function nextEx(){
  $('fb').className='fb';
  if(L.i>=L.q.length)return finish();
  prog();const x=L.q[L.i];const ex=$('ex');const w=x.w;
- if(x.t==='intro'){ex.innerHTML=`<p class="ask">Neues Wort</p><div class="intro">${pic(w,'bigpic')}<div><div class="word" style="margin:0">${esc(w.es)}<button class="spk" id="sp">${spkIcon}</button></div><div style="font-size:24px;font-weight:800;margin-top:6px">${esc(w.de)}</div></div></div>${tipBox(w)}<p class="muted">Hör es dir an und sprich es laut nach.</p><button class="big" id="go">Verstanden</button>`;
+ if(x.t==='intro'){ex.innerHTML=`<p class="ask">Neues Wort</p><div class="intro">${pic(w,'bigpic')}<div><div class="word" style="margin:0">${esc(w.es)}<button class="spk" id="sp">${spkIcon}</button></div><div style="font-size:24px;font-weight:800;margin-top:6px">${esc(w.de)}</div></div></div>${tipBox(w)}<p class="muted">Hör es dir an und sprich es laut nach.</p>${micHtml(w.es)}<button class="big" id="go">Verstanden</button>`;wireMic(ex);
   $('sp').onclick=()=>say(w.es);$('go').onclick=()=>{L.i++;nextEx()};setTimeout(()=>say(w.es),250);return}
  if(x.t==='pickEs'||x.t==='pickDe'||x.t==='listen'||x.t==='pic'){
   const toEs=x.t==='pickEs'||x.t==='pic';const right=toEs?w.es:w.de;const opts=shuffle([right].concat(distract(w,toEs?'es':'de',3,x.t==='pic')));
@@ -915,7 +1155,7 @@ function answer(ok,w,extra){
 }
 const tipBox=w=>w.tip?`<div class="tip"><svg viewBox="0 0 150 170"><use href="#pacoSym"/></svg><div><b>Paco merkt es sich so:</b>${esc(w.tip)}</div></div>`:'';
 const PRAISE=['¡Muy bien!','¡Perfecto!','¡Excelente!','¡Genial!','¡Bravo!'];
-function fb(ok,txt,w){const f=$('fb');$('fbTip').textContent=(!ok&&w&&w.tip)?'Paco: '+w.tip:'';f.className='fb on '+(ok?'ok':'no');$('fbT').textContent=ok?PRAISE[Math.floor(Math.random()*PRAISE.length)]:'Nicht ganz.';$('fbP').textContent=ok?(txt||'Richtig!'):txt+' – das üben wir gleich nochmal.';try{$('fbNext').focus({preventScroll:true})}catch(e){}}
+function fb(ok,txt,w){ok?sOk():sNo();const f=$('fb');$('fbTip').textContent=(!ok&&w&&w.tip)?'Paco: '+w.tip:'';f.className='fb on '+(ok?'ok':'no');$('fbT').textContent=ok?PRAISE[Math.floor(Math.random()*PRAISE.length)]:'Nicht ganz.';$('fbP').textContent=ok?(txt||'Richtig!'):txt+' – das üben wir gleich nochmal.';try{$('fbNext').focus({preventScroll:true})}catch(e){}}
 $('fbNext').onclick=()=>{L.i++;nextEx()};
 $('quit').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}$('fb').className='fb';L=null;show('home')};
 
@@ -924,12 +1164,12 @@ function finish(){
  const t=today();
  S.words.forEach(w=>{if(!L.seen.has(w.id))return;if(L.wrong.has(w.id)){w.lvl=1;w.f++}else{w.lvl=Math.min(6,w.lvl+1);w.r++}const d=new Date();d.setDate(d.getDate()+INT[w.lvl]);w.due=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')});
  const before=new Set(badges().filter(b=>b[2]).map(b=>b[1]));
- const xp=10+L.right;S.xp+=xp;S.lessons++;markDay();
+ const xp=10+L.right;addXp(xp);S.lessons++;qd().les++;markDay();
  const nb=badges().filter(b=>b[2]&&!before.has(b[1]));
  if(S.doneDay!==t){S.doneDay=t;S.doneCount=0}S.doneCount++;save();header();
  const pct=L.answered?Math.round(L.right/L.answered*100):100;
  $('ex').innerHTML=`<div class="done-box"><svg class="paco" viewBox="0 0 150 170"><use href="#pacoSym"/></svg><h2>¡Lección terminada!</h2><p style="font-size:21px">Lektion geschafft, ${esc(S.name||'super')}!</p><div class="stats"><div class="stat"><b>+${xp}</b><span>Punkte</span></div><div class="stat"><b>${pct}%</b><span>richtig</span></div><div class="stat"><b>${S.streak}</b><span>Tage in Folge</span></div></div>${nb.length?`<h3>Neues Abzeichen!</h3><div class="badges">${nb.map(b=>`<div class="bdg"><span>${b[0]}</span>${esc(b[1])}</div>`).join('')}</div>`:''}<button class="big" id="fin">Fertig</button></div>`;
- say('¡Muy bien!');$('fin').onclick=()=>{L=null;show('home')};
+ celebrate();setTimeout(()=>say('¡Muy bien!'),700);$('fin').onclick=()=>{L=null;show('home')};
 }
 $('startBtn').onclick=()=>startLesson();
 
@@ -946,6 +1186,7 @@ $('sugBtn').onclick=async()=>{const de=$('inDe').value.trim();if(!de){$('addHint
 $('addForm').onsubmit=e=>{e.preventDefault();const de=$('inDe').value,es=$('inEs').value;if(!de.trim()||!es.trim()){$('addHint').textContent='Bitte beide Felder ausfüllen.';return}
  const r=lookup(de);if(addWord(de,es,r?r.ci:-1,newImg,$('inTip').value)){if(!save()){S.words.pop();$('addHint').textContent='Das Foto ist zu groß zum Speichern. Bitte ein Bild aussuchen.';return}$('addHint').textContent='Gespeichert: '+de.trim()+' = '+es.trim();$('inDe').value='';$('inEs').value='';$('inTip').value='';$('inEs').dataset.own='';setImg('');imgOwn=false;$('emoGrid').hidden=true;say(es);renderWords()}else $('addHint').textContent='Dieses Wort hast du schon.'};
 $('wSearch').addEventListener('input',renderWords);
+$('addOpen').onclick=()=>{$('addForm').hidden=false;$('addOpen').hidden=true;$('inDe').focus()};
 let newImg='',imgOwn=false;
 function setImg(v){newImg=v||'';$('imgPrev').innerHTML=!newImg?'?':/^data:/.test(newImg)?`<img src="${esc(newImg)}" alt="">`:esc(newImg)}
 $('emoGrid').innerHTML='<button type="button" data-e="">–</button>'+EMOJI.map(e=>`<button type="button" data-e="${e}">${e}</button>`).join('');
@@ -968,7 +1209,10 @@ $('sugList').addEventListener('click',e=>{const a=e.target.closest('[data-all]')
 
 // ---------- Einstellungen ----------
 function seg(id,val){$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',String(b.dataset.v)===String(val)))}
-function renderSet(){$('setName').value=S.name;seg('setGoal',S.goal);seg('setRate',S.rate);seg('setType',S.typing)}
+function renderSet(){$('setName').value=S.name;seg('setGoal',S.goal);seg('setRate',S.rate);seg('setType',S.typing);seg('setFs',S.fs);seg('setSound',S.sound);seg('setMic',S.mic);$('micSet').hidden=!SR}
+$('setFs').onclick=e=>{const b=e.target.closest('button');if(b){S.fs=+b.dataset.v;save();applyFs();renderSet()}};
+$('setSound').onclick=e=>{const b=e.target.closest('button');if(b){S.sound=+b.dataset.v;save();renderSet();sOk()}};
+$('setMic').onclick=e=>{const b=e.target.closest('button');if(b){S.mic=+b.dataset.v;save();renderSet()}};
 $('setName').addEventListener('input',()=>{S.name=$('setName').value.trim();save();header()});
 $('setGoal').onclick=e=>{const b=e.target.closest('button');if(b){S.goal=+b.dataset.v;save();renderSet()}};
 $('setRate').onclick=e=>{const b=e.target.closest('button');if(b){S.rate=+b.dataset.v;save();renderSet();say('Buenos días')}};
@@ -982,10 +1226,13 @@ $('bkLoad').onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($
 const pickOn=new Set([0,2]);
 function renderPick(){$('onbPick').innerHTML=CATS.map(c=>`<button class="${pickOn.has(c.ci)?'on':''}" data-c="${c.ci}">${esc(c.name)}</button>`).join('')}
 $('onbPick').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=+b.dataset.c;pickOn.has(c)?pickOn.delete(c):pickOn.add(c);renderPick()};
+document.querySelectorAll('[data-onext]').forEach(b=>b.onclick=()=>oStep(+b.dataset.onext));
+function oStep(n){document.querySelectorAll('.ostep').forEach(x=>x.classList.toggle('on',+x.dataset.s===n));document.querySelectorAll('#odots i').forEach((d,i)=>d.classList.toggle('on',i===n));window.scrollTo(0,0);if(n===1)say('¡Hola!')}
+seg('onbFs',S.fs);$('onbFs').onclick=e=>{const b=e.target.closest('button');if(b){S.fs=+b.dataset.v;applyFs();seg('onbFs',S.fs)}};
 $('onbGo').onclick=()=>{S.name=$('onbName').value.trim();pickOn.forEach(ci=>CATS[ci].words.forEach(w=>addWord(w.de,w.es,ci)));S.started=true;save();say('¡Hola! ¡Vamos!');show('home')};
 
 // ---------- Automatisches Update ----------
-const APPV='5';
+const APPV='6';
 function checkUpdate(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&String(j.v)!==APPV&&sessionStorage.getItem('upd')!==String(j.v)){sessionStorage.setItem('upd',String(j.v));location.replace(location.pathname+'?v='+j.v)}}).catch(()=>{})}catch(e){}}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!L)checkUpdate()});
 header();
